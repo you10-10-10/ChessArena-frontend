@@ -42,8 +42,8 @@ export default function ChessBoard({
   onPositionChange,
   whiteName = 'White Player',
   blackName = 'Black Player',
-  whiteRating = 1200,
-  blackRating = 1200,
+  whiteRating = 200,
+  blackRating = 200,
 }: ChessBoardProps) {
   const [orientation, setOrientation] = useState<'white' | 'black'>(initialOrientation);
   const [lastMove, setLastMove] = useState<string | null>(null);
@@ -209,6 +209,9 @@ export default function ChessBoard({
               allowDrawingArrows: true,
               boardStyle: {
                 width: '100%',
+                height: '100%',
+                position: 'absolute',
+                inset: 0,
                 borderRadius: '8px',
               },
             }}
@@ -265,6 +268,11 @@ export default function ChessBoard({
                 {(['q', 'r', 'b', 'n'] as const).map((piece) => (
                   <button
                     key={piece}
+                    aria-label={`Promote to ${
+                      piece === 'q' ? 'queen' :
+                      piece === 'r' ? 'rook' :
+                      piece === 'b' ? 'bishop' : 'knight'
+                    }`}
                     onClick={() => completeMove(promotionMove.from, promotionMove.to, piece)}
                     className="rounded-xl border border-text-secondary/20 py-3 text-center font-bold uppercase hover:bg-background-tertiary hover:border-accent transition-colors"
                   >
@@ -307,6 +315,7 @@ export default function ChessBoard({
               <button
                 onClick={handleUndo}
                 disabled={moveHistory.length === 0}
+                aria-label="Undo move"
                 className="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-background-tertiary hover:bg-background text-text-primary text-xs font-semibold rounded-xl border border-text-secondary/20 transition-colors disabled:opacity-50"
               >
                 <Undo2 className="w-4 h-4 text-accent" />

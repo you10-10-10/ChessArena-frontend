@@ -23,7 +23,11 @@ export default function LoginPage() {
       setError(result.error.message);
       setLoading(false);
     } else {
-      router.push('/');
+      const requestedPath = new URLSearchParams(window.location.search).get('redirectTo');
+      const redirectTo = requestedPath && /^\/(?![\\/])/.test(requestedPath)
+        ? requestedPath
+        : '/';
+      router.push(redirectTo);
       router.refresh();
     }
   };

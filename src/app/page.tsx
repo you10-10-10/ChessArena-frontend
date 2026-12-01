@@ -26,11 +26,24 @@ export default function HomePage() {
       }
 
       try {
-        const { data, error } = await supabase
+        // Try leaderboard table first, then fall back to profiles
+        let { data, error } = await supabase
           .from('leaderboard')
           .select('username, rating')
           .order('rating', { ascending: false })
           .limit(4);
+
+        // If leaderboard is empty or has no data, fall back to profiles
+        if (!data || data.length === 0) {
+          const { data: profileData, error: profileError } = await supabase
+            .from('profiles')
+            .select('username, rating')
+            .order('rating', { ascending: false })
+            .limit(4);
+
+          if (profileError) throw profileError;
+          data = profileData;
+        }
 
         if (!active) return;
         if (error) throw error;
@@ -168,21 +181,17 @@ export default function HomePage() {
               <p className="text-sm text-text-secondary">Rankings available in global leaderboard.</p>
             )}
             {leaderboardState === 'ready' && topPlayers.length === 0 && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between p-3 rounded-xl bg-background-tertiary border border-text-secondary/10">
-                  <div className="flex items-center space-x-3">
-                    <span className="w-6 text-center font-bold text-sm text-text-secondary">#1</span>
-                    <span className="font-medium text-text-primary text-sm">GM Alexander</span>
-                  </div>
-                  <span className="font-mono font-bold text-accent text-sm">2780</span>
+              <div className="flex flex-col items-center justify-center py-6 text-center">
+                <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center mb-3">
+                  <Award className="w-6 h-6 text-accent" />
                 </div>
-                <div className="flex items-center justify-between p-3 rounded-xl bg-background-tertiary border border-text-secondary/10">
-                  <div className="flex items-center space-x-3">
-                    <span className="w-6 text-center font-bold text-sm text-text-secondary">#2</span>
-                    <span className="font-medium text-text-primary text-sm">IM Petrov</span>
-                  </div>
-                  <span className="font-mono font-bold text-accent text-sm">2550</span>
-                </div>
+                <p className="text-sm text-text-secondary mb-3">No ranked players yet.</p>
+                <Link
+                  href="/play"
+                  className="text-xs text-accent hover:underline font-semibold"
+                >
+                  Play a game to appear here →
+                </Link>
               </div>
             )}
             {topPlayers.map((player, index) => (

@@ -4,10 +4,11 @@ A chess platform project with local play, Supabase-backed account flows, and dat
 
 ## Features
 
-- **Local chess**: Play against a local computer opponent or a two-player hot-seat game without an account. The board supports legal-move hints, click or drag moves, move history, undo, castling, en passant, and a choice of promotion piece. Computer levels use a lightweight in-browser search, not a remote engine.
+- **Local chess**: Play against a local computer opponent or a two-player hot-seat game without an account. The board supports legal-move hints, click or drag moves, move history, undo, castling, en passant, and a choice of promotion piece. Computer opponents use Stockfish 19 in a browser worker.
 - **Accounts**: Supabase email/password sign-up, sign-in, and password reset
 - **Player features**: Database-backed profiles, game history, private settings, public chess clubs with owner-managed membership, and a leaderboard updated transactionally when online games finish
 - **Matchmaking**: Authenticated database queue and server-validated game moves; completed online games update player records and Elo ratings exactly once (requires the latest migration)
+- **Friend challenges**: Challenge a registered player by username or create a one-hour share link; links can be locked to a chosen account or left open to the first signed-in player who accepts
 - **Tournaments and puzzles**: Create public tournaments with arena, Swiss, knockout, or round-robin formats; configure clocks, capacity, schedule, and optional club affiliation; invite registered players by username. Pairings, rounds, live game assignment, and results are not implemented yet. Curated mate-in-one puzzles are included.
 - **Social**: Search profiles, send/accept database-backed friend requests, and privately message accepted friends with emoji support and read receipts
 
@@ -39,7 +40,7 @@ npm start
 
 ## Database
 
-Use Supabase for persistent data storage. Copy `.env.example` to `.env.local`, then set the Supabase project URL, public key, service-role key, and direct Postgres `DATABASE_URL`. The database migration uses the direct connection string and applies `sql/schema.sql` transactionally:
+Use Supabase for persistent data storage. Copy `.env.example` to `.env.local`, then set the Supabase project URL, public key, service-role key, and Postgres `DATABASE_URL`. For an IPv4-only network, use the project's **Session pooler** connection string from the Supabase Dashboard's **Connect** dialog, copying its host and `postgres.<PROJECT_REF>` username exactly. Use the downloaded database root certificate with `sslmode=verify-full` and `sslrootcert` as shown in the database repository's `.env.example`. The migration runner loads `.env.local` from its current working directory; an existing Windows process environment variable takes precedence. Run the migration from this project directory:
 
 ```bash
 npm run db:migrate
@@ -49,12 +50,18 @@ Never expose `SUPABASE_SERVICE_KEY` or `DATABASE_URL` to the browser or commit t
 
 For an existing Supabase project where the `games` table predates these columns, existing accounts are missing profiles, or you want the new club/tournament features, private friend messaging, and starter puzzles, apply `sql/fix_matchmaking_and_seed_puzzles.sql` in the Supabase SQL Editor. This compatibility patch is safe to rerun. Private messages are limited to accepted, non-blocked friendships and refresh automatically; real-time delivery is not configured.
 
+Shareable friend challenges also require `sql/shareable_game_challenges.sql`. Apply it in the Supabase SQL Editor, or run `npm run db:migrate` with the verified Session Pooler `DATABASE_URL`. Challenge links expire after one hour and require both players to sign in.
+
 ## Development
 
 - Authentication: Configure Supabase Auth email delivery, redirect URLs, and rate limits.
 - Database: Review and run the migration on a non-production project before applying it to production.
 - Environment: Copy `.env.example` to `.env.local` and configure it privately.
 - Checklist: See [PRODUCTION_READINESS.md](./PRODUCTION_READINESS.md) for audited status and remaining release gates.
+
+### Stockfish engine
+
+The full single-threaded Stockfish 19 WASM engine is copied from the pinned `stockfish` package into `public/stockfish` during install and before production builds. Its approximately 94 MB download is loaded only when a player starts a bot game and is cached by versioned asset URL. The engine is GPL-3.0; its license and source notice are served alongside the engine. Review GPL-3.0 obligations before distributing the application, especially for commercial use.
 
 ## Deployment
 

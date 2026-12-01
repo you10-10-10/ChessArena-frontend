@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
-import { Search, UserPlus, Clock, X, Check, AlertCircle, Shield, Sparkles } from 'lucide-react';
+import { Search, UserPlus, Clock, X, Check, AlertCircle, Sparkles, Copy, Link2 } from 'lucide-react';
 
 interface PlayerProfile {
   id: string;
@@ -49,6 +49,8 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [challengeUrl, setChallengeUrl] = useState<string | null>(null);
+  const [challengeRecipient, setChallengeRecipient] = useState('');
 
   const searchTimerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -133,6 +135,52 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
     }
   };
 
+  const handleCreateChallengeLink = async () => {
+    setSubmitting(true);
+    setError(null);
+    setSuccessMessage(null);
+    setChallengeUrl(null);
+    try {
+      const response = await fetch('/api/challenges', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          timeControl,
+          selectedColor,
+          recipientUsername: challengeRecipient.trim() || null,
+        }),
+      });
+      const payload = await response.json();
+      if (!response.ok) {
+        throw new Error(payload.error || 'Failed to create a challenge link.');
+      }
+      if (typeof payload.challengeId !== 'string') {
+        throw new Error('The challenge service returned an invalid link.');
+      }
+
+      const url = `${window.location.origin}/play/challenge/${encodeURIComponent(payload.challengeId)}`;
+      setChallengeUrl(url);
+      setSuccessMessage(challengeRecipient.trim()
+        ? `Challenge link created for @${challengeRecipient.trim()}. Only that account can accept it.`
+        : 'Open challenge link created. The first signed-in player to accept will join your game.');
+    } catch (createError) {
+      setError(createError instanceof Error ? createError.message : 'Failed to create a challenge link.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleCopyChallengeLink = async () => {
+    if (!challengeUrl) return;
+    try {
+      await navigator.clipboard.writeText(challengeUrl);
+      setSuccessMessage('Challenge link copied. Send it to your friend.');
+      setError(null);
+    } catch {
+      setError('Could not copy the link automatically. Select the link below and copy it.');
+    }
+  };
+
   const handleRespond = async (invitationId: string, action: 'accept' | 'decline' | 'cancel') => {
     setSubmitting(true);
     setError(null);
@@ -172,8 +220,8 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
               <UserPlus className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-xl font-bold">Play a Friend by Username</h2>
-              <p className="text-xs text-text-secondary">Invite registered ChessArena members for live ranked matches.</p>
+              <h2 className="text-xl font-bold">Play a Friend</h2>
+              <p className="text-xs text-text-secondary">Invite by username or share a challenge link.</p>
             </div>
           </div>
           <button
@@ -238,6 +286,81 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
             ))}
           </div>
         )}
+
+        <section className="mb-6 rounded-2xl border border-accent/25 bg-accent/5 p-4">
+          <div className="mb-3 flex items-center gap-2">
+            <Link2 className="h-4 w-4 text-accent" />
+            <h3 className="text-sm font-bold text-text-primary">Create a shareable challenge link</h3>
+          </div>
+          <p className="mb-4 text-xs text-text-secondary">
+            Target a registered username so only your friend can accept, or leave it blank to let the first player take the game.
+          </p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <label className="space-y-1.5 text-xs font-semibold text-text-secondary">
+              Friend username (optional)
+              <input
+                type="text"
+                value={challengeRecipient}
+                onChange={(event) => setChallengeRecipient(event.target.value)}
+                maxLength={64}
+                placeholder="e.g. alex"
+                className="block w-full rounded-xl border border-text-secondary/25 bg-background-tertiary px-3 py-2.5 text-sm font-medium text-text-primary focus:border-accent focus:outline-none"
+              />
+            </label>
+            <label className="space-y-1.5 text-xs font-semibold text-text-secondary">
+              Time control
+              <select
+                value={timeControl}
+                onChange={(event) => setTimeControl(event.target.value)}
+                className="block w-full rounded-xl border border-text-secondary/25 bg-background-tertiary px-3 py-2.5 text-sm font-medium text-text-primary focus:border-accent focus:outline-none"
+              >
+                {TIME_CONTROLS.map((control) => <option key={control} value={control}>{control}</option>)}
+              </select>
+            </label>
+            <label className="space-y-1.5 text-xs font-semibold text-text-secondary">
+              Your color
+              <select
+                value={selectedColor}
+                onChange={(event) => setSelectedColor(event.target.value)}
+                className="block w-full rounded-xl border border-text-secondary/25 bg-background-tertiary px-3 py-2.5 text-sm font-medium text-text-primary focus:border-accent focus:outline-none"
+              >
+                <option value="random">Random color</option>
+                <option value="white">Play white</option>
+                <option value="black">Play black</option>
+              </select>
+            </label>
+          </div>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <button
+              type="button"
+              onClick={() => void handleCreateChallengeLink()}
+              disabled={submitting}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-accent-hover disabled:opacity-50"
+            >
+              <Link2 className="h-4 w-4" />
+              {submitting ? 'Creating link…' : 'Create challenge link'}
+            </button>
+            {challengeUrl && (
+              <>
+                <input
+                  aria-label="Shareable challenge link"
+                  readOnly
+                  value={challengeUrl}
+                  onFocus={(event) => event.currentTarget.select()}
+                  className="min-w-0 flex-1 rounded-xl border border-text-secondary/20 bg-background px-3 py-2.5 text-xs text-text-primary"
+                />
+                <button
+                  type="button"
+                  onClick={() => void handleCopyChallengeLink()}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-text-secondary/20 px-4 py-2.5 text-sm font-semibold text-text-primary hover:bg-background-tertiary"
+                >
+                  <Copy className="h-4 w-4" />
+                  Copy
+                </button>
+              </>
+            )}
+          </div>
+        </section>
 
         {/* Search Username Section */}
         {!selectedPlayer ? (

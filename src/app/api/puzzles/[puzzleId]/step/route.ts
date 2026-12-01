@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isLegalPuzzleSolution } from '@/lib/chess/puzzleValidation';
+import { isLegalPuzzleSolution, normalizeSan } from '@/lib/chess/puzzleValidation';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 type RouteContext = { params: Promise<{ puzzleId: string }> };
@@ -59,7 +59,7 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
     const history = body.history as string[];
     if (
       history.length > puzzle.solution_moves.length ||
-      history.some((move, index) => move !== puzzle.solution_moves[index])
+      history.some((move, index) => normalizeSan(move) !== normalizeSan(puzzle.solution_moves[index]))
     ) {
       return NextResponse.json({ error: 'Puzzle position is out of sync' }, { status: 409 });
     }
@@ -71,7 +71,10 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
     if (!expectedMove) {
       return NextResponse.json({ error: 'Puzzle is already complete' }, { status: 409 });
     }
-    if (body.move !== expectedMove) {
+
+    const submittedMove = body.move as string;
+    const isCorrect = normalizeSan(submittedMove) === normalizeSan(expectedMove);
+    if (!isCorrect) {
       return NextResponse.json({ correct: false });
     }
 
@@ -90,3 +93,4 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: 'Unable to process puzzle move' }, { status: 500 });
   }
 }
+

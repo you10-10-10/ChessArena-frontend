@@ -10,6 +10,7 @@ yarn-error.log
 # next.js
 /.next/
 /out/
+/public/stockfish/
 
 # production
 /build
@@ -35,3 +36,6 @@ yarn-error.log*
 
 # Local tool configuration accidentally created under the workspace
 /HOME/
+
+# Separate GitHub repository exports kept outside the main app history
+/github-repos/

@@ -18,8 +18,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
-      <body className={`${inter.className} bg-background text-text-primary min-h-screen flex flex-col md:flex-row`}>
+    <html lang="en" className="dark" suppressHydrationWarning>
+      <body suppressHydrationWarning className={`${inter.className} bg-background text-text-primary min-h-screen flex flex-col md:flex-row`}>
         <AuthProvider>
           <I18nProvider>
             {/* Persistent Sidebar Navigation */}
@@ -35,14 +35,14 @@ export default function RootLayout({
                   <Link href="/play" className="rounded-lg bg-accent px-2.5 py-1.5 text-xs font-semibold text-white">
                     Play
                   </Link>
+                  <Link href="/puzzles" className="rounded-lg px-2 py-1.5 text-xs text-text-secondary hover:text-text-primary">
+                    Puzzles
+                  </Link>
                   <Link href="/learn" className="rounded-lg px-2 py-1.5 text-xs text-text-secondary hover:text-text-primary">
                     Learn
                   </Link>
                   <Link href="/live" className="rounded-lg px-2 py-1.5 text-xs text-text-secondary hover:text-text-primary">
                     Live
-                  </Link>
-                  <Link href="/sessions" className="rounded-lg px-2 py-1.5 text-xs text-text-secondary hover:text-text-primary">
-                    Sessions
                   </Link>
                   <Link href="/auth/login" className="rounded-lg bg-background-tertiary px-2.5 py-1.5 text-xs text-text-primary">
                     Login
@@ -55,7 +55,7 @@ export default function RootLayout({
               </main>
 
               <footer className="bg-background-secondary border-t border-text-secondary/15 py-6 px-4 text-center text-text-secondary text-sm">
-                <p>&copy; 2026 ChessArena. Inspired by Chess.com & Lichess. All rights reserved.</p>
+                <p>&copy; 2026 ChessArena. All rights reserved.</p>
               </footer>
             </div>
           </I18nProvider>
