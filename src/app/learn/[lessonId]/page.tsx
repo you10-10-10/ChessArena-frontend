@@ -1,14 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Chess } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
-import { ArrowLeft, ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Lightbulb, LoaderCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Lightbulb } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/context';
 import { getBoardTheme } from '@/lib/boardThemes';
-import { useAuth } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -55,14 +54,6 @@ interface QuizReview {
   selectedAnswer: string;
   correct: boolean;
 }
-interface SubmissionResult {
-  score: number;
-  percentage: number;
-  passed: boolean;
-  xpEarned: number;
-  byDifficulty: Record<'easy' | 'medium' | 'hard', { correct: number; total: number }>;
-}
-
 const copy = {
   en: {
     back: 'All lessons',
@@ -74,6 +65,7 @@ const copy = {
     example: 'Board demonstration',
     previous: 'Previous',
     next: 'Next section',
+    nextLesson: 'Next lesson',
     mistakes: 'Common mistakes',
     tips: 'Coach’s tips',
     exercises: 'Practice exercises',
@@ -83,15 +75,13 @@ const copy = {
     of: 'of',
     hint: 'Show hint',
     hideHint: 'Hide hint',
-    submit: 'Submit quiz',
+    submit: 'Finish practice',
     continue: 'Continue',
-    submitting: 'Saving result…',
-    result: 'Quiz results',
-    passed: 'Lesson passed',
-    failed: 'Keep practicing',
-    score: 'Score',
-    xp: 'XP earned',
-    difficulty: 'Performance by difficulty',
+    result: 'Practice complete',
+    feedbackOnly: 'Your answers were checked for practice. No score was calculated or saved.',
+    correctFeedback: 'Correct!',
+    incorrect: 'Incorrect',
+    incorrectFeedback: 'Incorrect. The correct answer is:',
     review: 'Answer review',
     yourAnswer: 'Your answer',
     correctAnswer: 'Correct answer',
@@ -99,7 +89,6 @@ const copy = {
     continueLearning: 'Continue learning',
     exampleBack: 'Previous move',
     exampleForward: 'Show next move',
-    errorSubmit: 'Unable to save your result. Sign in and try again.',
     easy: 'Easy',
     medium: 'Medium',
     hard: 'Hard',
@@ -115,6 +104,7 @@ const copy = {
     example: 'Démonstration sur l’échiquier',
     previous: 'Précédent',
     next: 'Section suivante',
+    nextLesson: 'Leçon suivante',
     mistakes: 'Erreurs fréquentes',
     tips: 'Conseils du coach',
     exercises: 'Exercices pratiques',
@@ -124,15 +114,13 @@ const copy = {
     of: 'sur',
     hint: 'Afficher un indice',
     hideHint: 'Masquer l’indice',
-    submit: 'Envoyer le quiz',
+    submit: 'Terminer l’entraînement',
     continue: 'Continuer',
-    submitting: 'Enregistrement du résultat…',
-    result: 'Résultats du quiz',
-    passed: 'Leçon réussie',
-    failed: 'Continuez à vous entraîner',
-    score: 'Score',
-    xp: 'XP gagnés',
-    difficulty: 'Résultats par difficulté',
+    result: 'Entraînement terminé',
+    feedbackOnly: 'Vos réponses ont été vérifiées pour vous entraîner. Aucun score n’a été calculé ni enregistré.',
+    correctFeedback: 'Correct !',
+    incorrect: 'Incorrect',
+    incorrectFeedback: 'Incorrect. La bonne réponse est :',
     review: 'Correction des réponses',
     yourAnswer: 'Votre réponse',
     correctAnswer: 'Bonne réponse',
@@ -140,7 +128,6 @@ const copy = {
     continueLearning: 'Continuer l’apprentissage',
     exampleBack: 'Coup précédent',
     exampleForward: 'Coup suivant',
-    errorSubmit: 'Impossible d’enregistrer le résultat. Connectez-vous et réessayez.',
     easy: 'Facile',
     medium: 'Moyen',
     hard: 'Difficile',
@@ -156,6 +143,7 @@ const copy = {
     example: 'شرح على الرقعة',
     previous: 'السابق',
     next: 'القسم التالي',
+    nextLesson: 'الدرس التالي',
     mistakes: 'أخطاء شائعة',
     tips: 'نصائح المدرب',
     exercises: 'تمارين عملية',
@@ -165,15 +153,13 @@ const copy = {
     of: 'من',
     hint: 'أظهر تلميحاً',
     hideHint: 'أخفِ التلميح',
-    submit: 'أرسل الاختبار',
+    submit: 'إنهاء التدريب',
     continue: 'تابع',
-    submitting: 'جارٍ حفظ النتيجة…',
-    result: 'نتيجة الاختبار',
-    passed: 'اجتزت الدرس',
-    failed: 'واصل التدريب',
-    score: 'النتيجة',
-    xp: 'نقاط الخبرة المكتسبة',
-    difficulty: 'الأداء حسب الصعوبة',
+    result: 'اكتمل التدريب',
+    feedbackOnly: 'تم التحقق من إجاباتك للتدريب. لم يتم احتساب نتيجة أو حفظها.',
+    correctFeedback: 'إجابة صحيحة!',
+    incorrect: 'إجابة خاطئة',
+    incorrectFeedback: 'إجابة خاطئة. الإجابة الصحيحة هي:',
     review: 'مراجعة الإجابات',
     yourAnswer: 'إجابتك',
     correctAnswer: 'الإجابة الصحيحة',
@@ -181,7 +167,6 @@ const copy = {
     continueLearning: 'تابع التعلّم',
     exampleBack: 'النقلة السابقة',
     exampleForward: 'النقلة التالية',
-    errorSubmit: 'تعذّر حفظ النتيجة. سجّل الدخول ثم أعد المحاولة.',
     easy: 'سهل',
     medium: 'متوسط',
     hard: 'صعب',
@@ -197,7 +182,6 @@ export default function LessonDetailPage() {
   const params = useParams<{ lessonId: string }>();
   const lessonId = params.lessonId;
   const { language } = useI18n();
-  const { user } = useAuth();
   const labels = copy[language];
   const boardTheme = getBoardTheme();
   const [lesson, setLesson] = useState<AcademyLesson | null>(null);
@@ -210,11 +194,8 @@ export default function LessonDetailPage() {
   const [questionIndex, setQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [hintVisible, setHintVisible] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState('');
-  const [result, setResult] = useState<SubmissionResult | null>(null);
+  const [quizCompleted, setQuizCompleted] = useState(false);
   const [review, setReview] = useState<QuizReview[]>([]);
-  const startedAt = useRef<number | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -248,85 +229,38 @@ export default function LessonDetailPage() {
   function startQuiz() {
     setAnswers({});
     setQuestionIndex(0);
-    setResult(null);
+    setQuizCompleted(false);
     setReview([]);
     setQuizMode(true);
-    setSubmitError('');
-    startedAt.current = Date.now();
   }
 
-  async function submitQuiz() {
-    if (!lesson || Object.keys(answers).length !== questions.length) return;
-    setSubmitting(true);
-    setSubmitError('');
-    const durationSeconds = Math.min(86400, Math.max(0, Math.floor((Date.now() - (startedAt.current ?? Date.now())) / 1000)));
+  function finishPractice() {
+    if (!lesson || !currentQuestion || !answers[currentQuestion.id]) return;
 
-    const mutableDifficulty = {
-      easy: { correct: 0, total: 0 },
-      medium: { correct: 0, total: 0 },
-      hard: { correct: 0, total: 0 },
-    };
-    let score = 0;
-    for (const question of questions) {
-      mutableDifficulty[question.difficulty].total += 1;
-      if (answers[question.id] === question.correctAnswer) {
-        score += 1;
-        mutableDifficulty[question.difficulty].correct += 1;
-      }
-    }
-    const localResult: SubmissionResult = {
-      score,
-      percentage: score * 5,
-      passed: score >= 15,
-      xpEarned: score >= 15 ? 50 + score : 0,
-      byDifficulty: mutableDifficulty,
-    };
-    const localReview: QuizReview[] = questions.map((question) => ({
+    const practiceReview: QuizReview[] = questions.map((question) => ({
       id: question.id,
       correctAnswer: question.correctAnswer,
       explanation: { en: 'Review the lesson theory and your selected answer.', fr: 'Relisez la théorie et votre réponse.', ar: 'راجع شرح الدرس وإجابتك.' },
-      solutionMoves: question.fen ? [] : [],
+      solutionMoves: [],
       selectedAnswer: answers[question.id],
       correct: answers[question.id] === question.correctAnswer,
     }));
 
     try {
-      if (user) {
-        const response = await fetch(`/api/academy/lessons/${lesson.id}/quiz`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ answers, durationSeconds }),
-        });
-        const payload = await response.json();
-        if (response.ok) {
-          setResult(payload.result);
-          setReview(payload.review);
-        } else {
-          setResult(localResult);
-          setReview(localReview);
-        }
-      } else {
-        setResult(localResult);
-        setReview(localReview);
-      }
+      const progressKey = `chessarena_academy_${lesson.id}`;
+      const previousProgress = JSON.parse(window.localStorage.getItem(progressKey) || '{}');
+      window.localStorage.setItem(progressKey, JSON.stringify({
+        ...previousProgress,
+        completed: true,
+        completedAt: new Date().toISOString(),
+      }));
     } catch (error) {
-      setResult(localResult);
-      setReview(localReview);
-      console.error('Academy quiz database save failed:', error);
-    } finally {
-      try {
-        window.localStorage.setItem(`chessarena_academy_${lesson.id}`, JSON.stringify({
-          score,
-          passed: score >= 15,
-          attempts: ((JSON.parse(window.localStorage.getItem(`chessarena_academy_${lesson.id}`) || '{}').attempts ?? 0) + 1),
-          updatedAt: new Date().toISOString(),
-        }));
-      } catch {
-        // Local progress storage is optional.
-      }
-      setQuizMode(false);
-      setSubmitting(false);
+      console.error('Unable to save Academy practice completion locally:', error);
     }
+
+    setReview(practiceReview);
+    setQuizCompleted(true);
+    setQuizMode(false);
   }
 
   if (loading) {
@@ -370,7 +304,7 @@ export default function LessonDetailPage() {
         </div>
         <h1 className="text-2xl font-bold md:text-3xl">{localized(lesson.title, language)}</h1>
         <p className="mt-2 leading-7 text-text-secondary">{localized(lesson.summary, language)}</p>
-        {!quizMode && !result && (
+        {!quizMode && !quizCompleted && (
           <div className="mt-5">
             <h2 className="mb-2 text-sm font-bold">{labels.objectives}</h2>
             <ul className="grid gap-2 sm:grid-cols-2">
@@ -385,20 +319,11 @@ export default function LessonDetailPage() {
         )}
       </header>
 
-      {result ? (
+      {quizCompleted ? (
         <section className="space-y-5">
-          <div className={`rounded-2xl border p-6 text-center ${result.passed ? 'border-green-500/30 bg-green-500/10' : 'border-accent/30 bg-accent/10'}`}>
-            <h2 className="text-2xl font-bold">{result.passed ? labels.passed : labels.failed}</h2>
-            <p className="mt-3 text-lg">{labels.score}: <strong>{result.score}/20 · {result.percentage}%</strong></p>
-            <p className="mt-1 text-sm text-text-secondary">{labels.xp}: {result.xpEarned}</p>
-            <div className="mx-auto mt-5 grid max-w-xl grid-cols-3 gap-3 text-sm">
-              {(['easy', 'medium', 'hard'] as const).map((difficulty) => (
-                <div key={difficulty} className="rounded-xl bg-background-secondary p-3">
-                  <p className="text-text-secondary">{labels[difficulty]}</p>
-                  <p className="mt-1 font-bold">{result.byDifficulty[difficulty].correct}/{result.byDifficulty[difficulty].total}</p>
-                </div>
-              ))}
-            </div>
+          <div className="rounded-2xl border border-accent/30 bg-accent/10 p-6 text-center">
+            <h2 className="text-2xl font-bold">{labels.result}</h2>
+            <p className="mt-3 text-sm text-text-secondary">{labels.feedbackOnly}</p>
           </div>
 
           <section className="rounded-2xl border border-text-secondary/15 bg-background-secondary p-5 md:p-7">
@@ -437,12 +362,12 @@ export default function LessonDetailPage() {
             <button onClick={startQuiz} className="rounded-xl bg-accent px-5 py-3 font-semibold text-white hover:bg-accent-hover">
               {labels.retry}
             </button>
-            {result.passed && lesson.lesson_number < 10 && (
+            {lesson.lesson_number < 10 && (
               <Link
                 href={`/learn/l${lesson.level_number}-${String(lesson.lesson_number + 1).padStart(2, '0')}`}
-                className="rounded-xl border border-green-500/30 bg-green-500/10 px-5 py-3 font-semibold text-green-300"
+                className="rounded-xl border border-accent/30 bg-accent/10 px-5 py-3 font-semibold text-accent"
               >
-                {labels.next} · {labels.continueLearning}
+                {labels.nextLesson} · {labels.continueLearning}
               </Link>
             )}
             <Link href="/learn" className="rounded-xl border border-text-secondary/20 px-5 py-3 font-semibold hover:bg-background-secondary">
@@ -478,7 +403,7 @@ export default function LessonDetailPage() {
                 onClick={() => setAnswers((previous) => ({ ...previous, [currentQuestion.id]: choice.id }))}
                 aria-pressed={selectedAnswer === choice.id}
                 className={`flex items-center gap-3 rounded-xl border p-4 text-start transition-colors ${
-                  selectedAnswer === choice.id && choice.id === currentQuestion.correctAnswer
+                  selectedAnswer && choice.id === currentQuestion.correctAnswer
                     ? 'border-green-500/60 bg-green-500/10'
                     : selectedAnswer === choice.id
                     ? 'border-red-500/60 bg-red-500/10'
@@ -489,14 +414,25 @@ export default function LessonDetailPage() {
                   {String.fromCharCode(65 + index)}
                 </span>
                 <span>{localized(choice.label, language)}</span>
-                {selectedAnswer === choice.id && (
+                {(selectedAnswer === choice.id || (selectedAnswer && choice.id === currentQuestion.correctAnswer)) && (
                   <span className={`ms-auto text-xs font-bold ${choice.id === currentQuestion.correctAnswer ? 'text-green-300' : 'text-red-300'}`}>
-                    {choice.id === currentQuestion.correctAnswer ? '✓ Correct' : '✕ Incorrect'}
+                    {choice.id === currentQuestion.correctAnswer ? labels.correctAnswer : labels.incorrect}
                   </span>
                 )}
               </button>
             ))}
           </div>
+          {selectedAnswer && (
+            <p
+              className={`mt-4 rounded-xl p-3 text-sm font-semibold ${selectedAnswer === currentQuestion.correctAnswer ? 'bg-green-500/10 text-green-300' : 'bg-red-500/10 text-red-300'}`}
+              role="status"
+              aria-live="polite"
+            >
+              {selectedAnswer === currentQuestion.correctAnswer
+                ? labels.correctFeedback
+                : `${labels.incorrectFeedback} ${localized(currentQuestion.choices.find((choice) => choice.id === currentQuestion.correctAnswer)?.label, language)}`}
+            </p>
+          )}
           {currentQuestion.hint && (
             <div className="mt-4">
               <button onClick={() => setHintVisible((visible) => !visible)} className="inline-flex items-center gap-2 text-sm text-accent hover:underline">
@@ -506,14 +442,13 @@ export default function LessonDetailPage() {
               {hintVisible && <p className="mt-2 rounded-xl bg-background-tertiary p-3 text-sm text-text-secondary">{localized(currentQuestion.hint, language)}</p>}
             </div>
           )}
-          {submitError && <p className="mt-4 text-sm text-red-300" role="alert">{submitError}</p>}
           <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-text-secondary/10 pt-5">
             <button
               onClick={() => {
                 setQuestionIndex((index) => Math.max(0, index - 1));
                 setHintVisible(false);
               }}
-              disabled={questionIndex === 0 || submitting}
+              disabled={questionIndex === 0}
               className="inline-flex items-center gap-2 rounded-xl border border-text-secondary/20 px-4 py-2.5 text-sm disabled:opacity-40"
             >
               <ChevronLeft className="h-4 w-4" /> {labels.previous}
@@ -524,20 +459,18 @@ export default function LessonDetailPage() {
                   setQuestionIndex((index) => index + 1);
                   setHintVisible(false);
                 }}
-                disabled={!selectedAnswer || submitting}
+                disabled={!selectedAnswer}
                 className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
               >
                 {labels.continue} <ChevronRight className="h-4 w-4" />
               </button>
             ) : (
               <button
-                onClick={() => void submitQuiz()}
-                disabled={!selectedAnswer || submitting || Object.keys(answers).length !== questions.length}
+                onClick={finishPractice}
+                disabled={!selectedAnswer}
                 className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
               >
-                {submitting && <LoaderCircle className="h-4 w-4 animate-spin" />}
-                {submitting ? labels.submitting : labels.submit}
-                {!submitting && <ArrowRight className="h-4 w-4" />}
+                {labels.submit}
               </button>
             )}
           </div>

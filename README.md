@@ -42,7 +42,7 @@ npm start
 
 ## Database
 
-Use Supabase for persistent data storage. Copy `.env.example` to `.env.local`, then set the Supabase project URL, public key, service-role key, and direct Postgres `DATABASE_URL`. The database migration uses the direct connection string and transactionally applies `sql/schema.sql`, `sql/fix_friendships.sql`, and `sql/fix_instant_matchmaking.sql`:
+Use Supabase for persistent data storage. Copy `.env.example` to `.env.local`, then set the Supabase project URL, public key, service-role key, and Postgres `DATABASE_URL`. For an IPv4-only network, use the project's **Session pooler** connection string from the Supabase Dashboard's **Connect** dialog, and use the exact host and `postgres.<PROJECT_REF>` username shown there. Enable verified TLS with `sslmode=verify-full` and the downloaded database root certificate via `sslrootcert`, as shown in `.env.example`. URL-encode reserved characters in the password and certificate path. The database migration loads `.env.local` from the current working directory and transactionally applies `sql/schema.sql`, `sql/fix_friendships.sql`, and `sql/fix_instant_matchmaking.sql`:
 
 ```bash
 npm run db:migrate
