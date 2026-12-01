@@ -97,6 +97,26 @@ describe('shareable challenge API', () => {
     });
   });
 
+  it('returns a conflict when either player already has an active game', async () => {
+    rpc.mockResolvedValueOnce({
+      data: null,
+      error: { code: '40001', message: 'One or both players already have an active game' },
+    });
+    const response = await PATCH(
+      new Request(`http://localhost/api/challenges/${challengeId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'accept' }),
+      }),
+      { params: Promise.resolve({ challengeId }) },
+    );
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toEqual({
+      error: 'One or both players already have an active game.',
+    });
+  });
+
   it('reports the required migration when challenge RPCs are missing', async () => {
     rpc.mockResolvedValueOnce({
       data: null,

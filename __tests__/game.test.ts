@@ -74,6 +74,21 @@ describe('GameEngine', () => {
     expect(game.fen).toBe('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
   });
 
+  it('restores persisted move history only when it matches the saved position', () => {
+    const expected = new GameEngine();
+    for (const move of ['e4', 'e5', 'Nf3']) {
+      expect(expected.move(move).success).toBe(true);
+    }
+
+    const restored = new GameEngine();
+    expect(restored.loadMoves(['e4', 'e5', 'Nf3'], expected.fen)).toBe(true);
+    expect(restored.moveHistory.map((move) => move.move)).toEqual(['e4', 'e5', 'Nf3']);
+
+    const previousFen = restored.fen;
+    expect(restored.loadMoves(['e4', 'e5', 'e5'], expected.fen)).toBe(false);
+    expect(restored.fen).toBe(previousFen);
+  });
+
   describe('isLegalPuzzleSolution', () => {
     const startingPosition = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 

@@ -42,7 +42,7 @@ npm start
 
 ## Database
 
-Use Supabase for persistent data storage. Copy `.env.example` to `.env.local`, then set the Supabase project URL, public key, service-role key, and direct Postgres `DATABASE_URL`. The database migration uses the direct connection string and transactionally applies `sql/schema.sql` and `sql/fix_friendships.sql`:
+Use Supabase for persistent data storage. Copy `.env.example` to `.env.local`, then set the Supabase project URL, public key, service-role key, and direct Postgres `DATABASE_URL`. The database migration uses the direct connection string and transactionally applies `sql/schema.sql`, `sql/fix_friendships.sql`, and `sql/fix_instant_matchmaking.sql`:
 
 ```bash
 npm run db:migrate
@@ -50,7 +50,7 @@ npm run db:migrate
 
 Never expose `SUPABASE_SERVICE_KEY` or `DATABASE_URL` to the browser or commit them. The schema migrations create tables, indexes, profile/leaderboard triggers, matchmaking/tournament/friendship RPCs, server-only transactional game-result/Elo updates, row-level security policies, and two curated beginner mate-in-one puzzles. The friendship migration blocks self-friendships and duplicate/reverse-direction requests without deleting existing friendship rows. It also separates private preferences and hides puzzle solutions from public database roles. Do not run it with a publishable/anon key.
 
-For an existing Supabase project that needs the game compatibility updates and Play with Friend support, run `npm run db:fix-friend-play` with `DATABASE_URL` set, or apply `sql/fix_matchmaking_and_seed_puzzles.sql`, `sql/game_invitations.sql`, and `sql/shareable_game_challenges.sql` in the Supabase SQL Editor. The compatibility patch also repairs older game schemas, backfills missing profiles/preferences, adds messaging and club/tournament functions, and seeds starter puzzles; review the SQL before applying it to production. These migrations are safe to rerun. Private messages are limited to accepted, non-blocked friendships and refresh automatically; real-time delivery is not configured.
+For an existing Supabase project that needs the game compatibility updates and Play with Friend support, run `npm run db:fix-friend-play` with `DATABASE_URL` set, or apply `sql/fix_matchmaking_and_seed_puzzles.sql`, `sql/fix_instant_matchmaking.sql`, `sql/game_invitations.sql`, `sql/fix_game_invitations.sql`, and `sql/shareable_game_challenges.sql` in that order in the Supabase SQL Editor. The compatibility patch also repairs older game schemas, backfills missing profiles/preferences, adds messaging and club/tournament functions, and seeds starter puzzles; review the SQL before applying it to production. These migrations are safe to rerun. Private messages are limited to accepted, non-blocked friendships and refresh automatically; real-time delivery is not configured.
 
 For private friend games, apply `sql/fix_game_invitations.sql` and `sql/fix_private_game_access.sql` in the Supabase SQL Editor. Game rows are readable only by their participants; the second script also enables the `games` table in Supabase Realtime. Keep `SUPABASE_SERVICE_KEY` configured only as a private server environment variable for move persistence.
 

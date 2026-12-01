@@ -85,6 +85,12 @@ export async function PATCH(
       if (isMissingChallengeMigration(error)) {
         return NextResponse.json({ error: MIGRATION_ERROR }, { status: 503 });
       }
+      if (error.code === '40001') {
+        return NextResponse.json(
+          { error: 'One or both players already have an active game.' },
+          { status: 409 },
+        );
+      }
       if (error.code === 'P0001') {
         return NextResponse.json({ error: error.message }, { status: 409 });
       }

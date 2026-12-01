@@ -39,7 +39,7 @@ Status definitions: **IMPLEMENTED** = code path exists; **PARTIAL** = meaningful
 | `/admin/dashboard` | PARTIAL | Restricted to `app_metadata.role === 'admin'`; no verified administrative management workflows. |
 | Authentication and password recovery | PARTIAL | Supabase login/signup/reset/update pages exist; verify real email delivery, redirects, expired links, and rate-limit handling. |
 | `/api/games/[gameId]` | PARTIAL | Authenticated participant-only reads, legal-move validation, persisted FEN compare-and-swap, and resignation exist; test authorization and concurrency against staging. |
-| `/api/matchmaking` | PARTIAL | Authenticated database RPC handlers exist; test queue expiry, simultaneous joins, cancellation, and match creation against staging. |
+| `/api/matchmaking` | PARTIAL | Authenticated database RPC handlers exist; the friend-play migrations serialize queue joins/cancellation and prevent concurrent active-game assignments across matchmaking and invitations. Test queue expiry, simultaneous joins, cancellation, and match creation against staging. |
 | Socket.IO service | NOT STARTED | Separate in-memory process is not connected to the web match flow and is not durable or horizontally scalable. |
 
 ## External release blockers
@@ -48,7 +48,7 @@ Status definitions: **IMPLEMENTED** = code path exists; **PARTIAL** = meaningful
 - **BLOCKED:** Friend messaging requires the updated compatibility SQL and two authenticated accounts for end-to-end testing; delivery currently uses polling rather than Supabase Realtime.
 - **BLOCKED:** Configure production email delivery, auth redirect URLs, and rate limits; provider throttling cannot be fixed in client code.
 - **BLOCKED:** Implement durable multiplayer presence/recovery and server-authoritative clocks before advertising production competitive play.
-- **BLOCKED:** Apply and test the new atomic game-finalization migration on staging before presenting the leaderboard as competitive; per-time-control ratings and tournament integration remain future work.
+- **BLOCKED:** Apply `npm run db:fix-friend-play` and `sql/fix_private_game_access.sql` on staging, then test atomic game finalization, queue races, invitation acceptance, and challenge-link acceptance before presenting online play as competitive; per-time-control ratings and tournament integration remain future work.
 - **BLOCKED:** Run complete browser, accessibility, mobile, performance, and security verification before launch.
 - **BLOCKED:** A credential-like local tool configuration was found nested under the project and is ignored by Git; move it outside the project and rotate any value that may have been exposed or committed.
 
@@ -73,3 +73,4 @@ Status definitions: **IMPLEMENTED** = code path exists; **PARTIAL** = meaningful
 - Expanded the idempotent compatibility SQL to add missing game columns and backfill profiles/preferences for existing auth accounts. It still needs to be applied in Supabase before matchmaking can be re-tested.
 - Production dependency audit reports zero vulnerabilities. Development tooling still has advisories; a non-breaking audit fix is in progress.
 - Do not paste credentials into chat or commit `.env.local`; keep service-role and database credentials server-side only.
+- Serialized matchmaking cancellation and active-game guards now cover accepted friend invitations and shareable challenges; these database changes remain unapplied and require staging verification.

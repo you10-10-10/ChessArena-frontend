@@ -7,6 +7,18 @@ import { createServerClient } from '@/lib/supabase/server';
 type RouteContext = { params: Promise<{ gameId: string }> };
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+function hasValidPersistedState(moves: readonly string[], fen: string): boolean {
+  try {
+    const chess = new Chess();
+    for (const move of moves) {
+      chess.move(move);
+    }
+    return chess.fen() === fen;
+  } catch {
+    return false;
+  }
+}
+
 async function getPlayer() {
   const authClient = await createServerClient();
   const { data: { user }, error } = await authClient.auth.getUser();
@@ -86,10 +98,12 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
       console.error('Game has no persisted FEN:', { gameId, userId, stage: 'validate_persisted_fen' });
       return NextResponse.json({ error: 'Game data is invalid' }, { status: 500 });
     }
-    try {
-      new Chess(game.fen);
-    } catch {
-      console.error('Game has an invalid persisted FEN:', { gameId, userId, stage: 'validate_persisted_fen' });
+    if (!hasValidPersistedState(game.moves, game.fen)) {
+      console.error('Game move history and persisted FEN do not agree:', {
+        gameId,
+        userId,
+        stage: 'validate_persisted_state',
+      });
       return NextResponse.json({ error: 'Game data is invalid' }, { status: 500 });
     }
     const participantIds = [game.white_player_id, game.black_player_id].filter(
@@ -215,6 +229,15 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
     if (typeof game.fen !== 'string' || !Array.isArray(game.moves) ||
         !game.moves.every((move: unknown) => typeof move === 'string')) {
       console.error('Game has invalid persisted state:', game.id);
+      return NextResponse.json({ error: 'Game data is invalid' }, { status: 500 });
+    }
+
+    if (!hasValidPersistedState(game.moves, game.fen)) {
+      console.error('Game move history and persisted FEN do not agree:', {
+        gameId,
+        userId: user.id,
+        stage: 'validate_persisted_state',
+      });
       return NextResponse.json({ error: 'Game data is invalid' }, { status: 500 });
     }
 

@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+
+const TIME_CONTROLS = new Set(['1+0', '3+0', '3+2', '5+0', '10+0', '10+5', '15+10']);
+const GAME_MODES = new Set(['standard', 'rapid', 'blitz', 'custom']);
+const COLORS = new Set(['white', 'black', 'random']);
+const INVITATION_MIGRATION_ERROR =
+  'Game invitations are not enabled in the database yet. Apply sql/game_invitations.sql and sql/fix_game_invitations.sql.';
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function getErrorDetails(error: unknown) {
   if (typeof error !== 'object' || error === null) {
@@ -13,8 +19,24 @@ function getErrorDetails(error: unknown) {
   };
 }
 
-function isAdminConfigurationError(error: unknown) {
-  return error instanceof Error && error.name === 'SupabaseAdminConfigurationError';
+function invitationRpcError(error: { code?: string; message?: string }, fallback: string) {
+  if (error.code === 'PGRST202' || error.code === '42883') {
+    return NextResponse.json({ error: INVITATION_MIGRATION_ERROR }, { status: 503 });
+  }
+  if (error.code === '42501') {
+    return NextResponse.json({ error: 'You are not authorized to respond to this invitation.' }, { status: 403 });
+  }
+  if (error.code === '40001') {
+    return NextResponse.json({ error: 'The invitation changed before your action was saved. Refresh and retry.' }, { status: 409 });
+  }
+  if (error.code === '22023') {
+    return NextResponse.json({ error: error.message || 'Invalid invitation settings.' }, { status: 400 });
+  }
+  if (error.code === 'P0001') {
+    const status = /already exists|no longer pending|expired/i.test(error.message || '') ? 409 : 400;
+    return NextResponse.json({ error: error.message || fallback }, { status });
+  }
+  return NextResponse.json({ error: fallback }, { status: 500 });
 }
 
 export async function GET() {
@@ -92,11 +114,40 @@ export async function POST(request: Request) {
     userId = user.id;
 
     stage = 'parse_request';
-    const body = await request.json();
-    const { recipientUsername, gameMode = 'standard', timeControl = '3+2', selectedColor = 'random' } = body;
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: 'Request body must be valid JSON' }, { status: 400 });
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Request body must be a JSON object' }, { status: 400 });
+    }
 
-    if (!recipientUsername || typeof recipientUsername !== 'string') {
-      return NextResponse.json({ error: 'Recipient username is required' }, { status: 400 });
+    const requestBody = body as {
+      recipientUsername?: unknown;
+      gameMode?: unknown;
+      timeControl?: unknown;
+      selectedColor?: unknown;
+    };
+    const recipientUsername = requestBody.recipientUsername;
+    const gameMode = requestBody.gameMode ?? 'standard';
+    const timeControl = requestBody.timeControl ?? '3+2';
+    const selectedColor = requestBody.selectedColor ?? 'random';
+
+    if (
+      typeof recipientUsername !== 'string'
+      || recipientUsername.trim().length === 0
+      || recipientUsername.trim().length > 64
+    ) {
+      return NextResponse.json({ error: 'Enter a valid recipient username (up to 64 characters).' }, { status: 400 });
+    }
+    if (
+      typeof gameMode !== 'string' || !GAME_MODES.has(gameMode)
+      || typeof timeControl !== 'string' || !TIME_CONTROLS.has(timeControl)
+      || typeof selectedColor !== 'string' || !COLORS.has(selectedColor)
+    ) {
+      return NextResponse.json({ error: 'Choose a valid game mode, time control, and color.' }, { status: 400 });
     }
 
     stage = 'send_invitation_rpc';
@@ -114,61 +165,7 @@ export async function POST(request: Request) {
         stage,
         ...getErrorDetails(error),
       });
-      stage = 'fallback_invitation_write';
-      let admin: ReturnType<typeof createAdminClient>;
-      try {
-        admin = createAdminClient();
-      } catch (adminError) {
-        if (isAdminConfigurationError(adminError)) {
-          console.error('Invitation fallback is not configured:', {
-            endpoint: '/api/invitations',
-            userId,
-            stage,
-            ...getErrorDetails(adminError),
-          });
-          return NextResponse.json(
-            { error: 'Invitation fallback is not configured. Set SUPABASE_SERVICE_KEY as a private server environment variable.' },
-            { status: 503 },
-          );
-        }
-        throw adminError;
-      }
-      const { data: recipient, error: recipientError } = await admin
-        .from('profiles')
-        .select('id')
-        .ilike('username', recipientUsername.trim())
-        .maybeSingle();
-      if (recipientError || !recipient) {
-        throw new Error('Player not found');
-      }
-      if (recipient.id === user.id) {
-        throw new Error('You cannot invite yourself');
-      }
-      const { data: existing } = await admin
-        .from('game_invitations')
-        .select('id')
-        .eq('status', 'pending')
-        .or(`and(sender_id.eq.${user.id},receiver_id.eq.${recipient.id}),and(sender_id.eq.${recipient.id},receiver_id.eq.${user.id})`)
-        .gt('expires_at', new Date().toISOString())
-        .limit(1);
-      if (existing && existing.length > 0) {
-        throw new Error('An active invitation already exists between you and this player');
-      }
-      const { data: inserted, error: insertError } = await admin
-        .from('game_invitations')
-        .insert({
-          sender_id: user.id,
-          receiver_id: recipient.id,
-          game_mode: gameMode,
-          time_control: timeControl,
-          selected_color: selectedColor,
-          status: 'pending',
-          expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
-        })
-        .select('id')
-        .single();
-      if (insertError) throw insertError;
-      return NextResponse.json({ status: 'invited', invitationId: inserted.id, fallback: true });
+      return invitationRpcError(error, 'Unable to send game invitation.');
     }
 
     return NextResponse.json(data);
@@ -199,7 +196,12 @@ export async function PATCH(request: Request) {
     userId = user.id;
 
     stage = 'parse_request';
-    const body: unknown = await request.json();
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: 'Request body must be valid JSON' }, { status: 400 });
+    }
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return NextResponse.json({ error: 'Request body must be a JSON object' }, { status: 400 });
     }
@@ -207,7 +209,12 @@ export async function PATCH(request: Request) {
     invitationId = typeof requestBody.invitationId === 'string' ? requestBody.invitationId : null;
     const action = requestBody.action;
 
-    if (!invitationId || typeof action !== 'string' || !['accept', 'decline', 'cancel'].includes(action)) {
+    if (
+      !invitationId
+      || !UUID_PATTERN.test(invitationId)
+      || typeof action !== 'string'
+      || !['accept', 'decline', 'cancel'].includes(action)
+    ) {
       return NextResponse.json({ error: 'Valid invitation ID and action required' }, { status: 400 });
     }
 
@@ -225,85 +232,12 @@ export async function PATCH(request: Request) {
         stage,
         ...getErrorDetails(error),
       });
-      stage = 'fallback_invitation_response';
+      return invitationRpcError(error, 'Unable to process invitation action.');
     }
 
-    if (!error && action === 'accept' && data && typeof data === 'object' &&
+    if (action === 'accept' && data && typeof data === 'object' &&
         !Array.isArray(data) && 'status' in data && data.status === 'expired') {
       return NextResponse.json({ error: 'This invitation has expired.' }, { status: 410 });
-    }
-
-    if (error) {
-      let admin: ReturnType<typeof createAdminClient>;
-      try {
-        admin = createAdminClient();
-      } catch (adminError) {
-        if (isAdminConfigurationError(adminError)) {
-          console.error('Invitation response fallback is not configured:', {
-            endpoint: '/api/invitations',
-            invitationId,
-            userId,
-            stage,
-            ...getErrorDetails(adminError),
-          });
-          return NextResponse.json(
-            { error: 'Invitation fallback is not configured. Set SUPABASE_SERVICE_KEY as a private server environment variable.' },
-            { status: 503 },
-          );
-        }
-        throw adminError;
-      }
-      const { data: invitation, error: invitationError } = await admin
-        .from('game_invitations')
-        .select('*')
-        .eq('id', invitationId)
-        .maybeSingle();
-      if (invitationError || !invitation) throw new Error('Invitation not found');
-
-      if (action === 'cancel' && invitation.sender_id !== user.id) {
-        return NextResponse.json({ error: 'Only the sender can cancel this invitation.' }, { status: 403 });
-      }
-      if ((action === 'accept' || action === 'decline') && invitation.receiver_id !== user.id) {
-        return NextResponse.json({ error: 'Only the recipient can respond to this invitation.' }, { status: 403 });
-      }
-      if (action === 'accept' && invitation.status === 'accepted' && invitation.game_id) {
-        return NextResponse.json({ status: 'accepted', gameId: invitation.game_id });
-      }
-      if (invitation.status === 'pending' && new Date(invitation.expires_at).getTime() <= Date.now()) {
-        const { error: expireError } = await admin
-          .from('game_invitations')
-          .update({ status: 'expired', updated_at: new Date().toISOString() })
-          .eq('id', invitationId)
-          .eq('status', 'pending');
-        if (expireError) throw expireError;
-        return NextResponse.json({ error: 'This invitation has expired.' }, { status: 410 });
-      }
-      if (invitation.status !== 'pending') {
-        return NextResponse.json({ error: 'Invitation is no longer pending.' }, { status: 409 });
-      }
-
-      if (action === 'cancel') {
-        const { error: updateError } = await admin
-          .from('game_invitations')
-          .update({ status: 'cancelled', updated_at: new Date().toISOString() })
-          .eq('id', invitationId)
-          .eq('status', 'pending');
-        if (updateError) throw updateError;
-        return NextResponse.json({ status: 'cancelled', fallback: true });
-      }
-      if (action === 'decline') {
-        const { error: updateError } = await admin
-          .from('game_invitations')
-          .update({ status: 'declined', updated_at: new Date().toISOString() })
-          .eq('id', invitationId)
-          .eq('status', 'pending');
-        if (updateError) throw updateError;
-        return NextResponse.json({ status: 'declined', fallback: true });
-      }
-      return NextResponse.json(
-        { error: 'Invitation acceptance requires the atomic respond_game_invitation database function. Apply sql/game_invitations.sql.' },
-        { status: 503 },
-      );
     }
 
     if (action === 'accept' && data && typeof data === 'object' && !Array.isArray(data)) {
@@ -317,26 +251,7 @@ export async function PATCH(request: Request) {
         return NextResponse.json({ ...response, gameId });
       }
 
-      let admin: ReturnType<typeof createAdminClient>;
-      try {
-        admin = createAdminClient();
-      } catch (adminError) {
-        if (isAdminConfigurationError(adminError)) {
-          console.error('Accepted invitation game lookup is not configured:', {
-            endpoint: '/api/invitations',
-            invitationId,
-            userId,
-            stage: 'lookup_accepted_game_id',
-            ...getErrorDetails(adminError),
-          });
-          return NextResponse.json(
-            { error: 'Invitation lookup is not configured. Set SUPABASE_SERVICE_KEY as a private server environment variable.' },
-            { status: 503 },
-          );
-        }
-        throw adminError;
-      }
-      const { data: invitation, error: invitationError } = await admin
+      const { data: invitation, error: invitationError } = await supabase
         .from('game_invitations')
         .select('game_id')
         .eq('id', invitationId)

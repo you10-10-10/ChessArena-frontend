@@ -1,6 +1,7 @@
 /** @jest-environment node */
 
 import type { NextRequest } from 'next/server';
+import { Chess } from 'chess.js';
 import { GET, POST } from '../src/app/api/games/[gameId]/route';
 import { createAdminClient } from '../src/lib/supabase/admin';
 import { createServerClient } from '../src/lib/supabase/server';
@@ -16,7 +17,10 @@ jest.mock('../src/lib/supabase/server', () => ({
 const gameId = '00000000-0000-4000-8000-000000000001';
 const whitePlayerId = '00000000-0000-4000-8000-000000000002';
 const blackPlayerId = '00000000-0000-4000-8000-000000000003';
-const checkmateFen = '7k/8/5KQ1/8/8/8/8/8 w - - 0 1';
+const initialMoves = ['f3', 'e5', 'g4'];
+const initialPosition = new Chess();
+for (const move of initialMoves) initialPosition.move(move);
+const checkmateFen = initialPosition.fen();
 
 describe('online game result persistence', () => {
   const mockedCreateServerClient = createServerClient as unknown as jest.Mock<Promise<unknown>, []>;
@@ -39,7 +43,7 @@ describe('online game result persistence', () => {
         black_player_id: blackPlayerId,
         status: 'in_progress',
         result: 'in_progress',
-        moves: [],
+        moves: initialMoves,
         fen: checkmateFen,
       },
       error: null,
@@ -169,8 +173,25 @@ describe('online game result persistence', () => {
   });
 
   it('uses the atomic database operation to save a checkmate and rating result', async () => {
+    mockedCreateServerClient.mockResolvedValue({
+      auth: {
+        getUser: jest.fn<Promise<unknown>, []>().mockResolvedValue({
+          data: { user: { id: blackPlayerId } },
+          error: null,
+        }),
+      },
+    });
+    rpc.mockResolvedValueOnce({
+      data: {
+        status: 'completed',
+        result: 'black_wins',
+        whiteRatingChange: -20,
+        blackRatingChange: 20,
+      },
+      error: null,
+    });
     const request = {
-      json: async () => ({ action: 'move', move: 'Qg7#' }),
+      json: async () => ({ action: 'move', move: 'Qh4#' }),
     } as NextRequest;
 
     const response = await POST(request, { params: Promise.resolve({ gameId }) });
@@ -179,17 +200,17 @@ describe('online game result persistence', () => {
     expect(response.status).toBe(200);
     expect(rpc).toHaveBeenCalledWith('apply_online_game_action', expect.objectContaining({
       p_game_id: gameId,
-      p_actor_id: whitePlayerId,
+      p_actor_id: blackPlayerId,
       p_action: 'move',
-      p_moves: ['Qg7#'],
-      p_result: 'white_wins',
+      p_moves: [...initialMoves, 'Qh4#'],
+      p_result: 'black_wins',
     }));
     expect(payload).toMatchObject({
       success: true,
       gameOver: true,
-      result: 'white_wins',
-      whiteRatingChange: 20,
-      blackRatingChange: -20,
+      result: 'black_wins',
+      whiteRatingChange: -20,
+      blackRatingChange: 20,
     });
   });
 
@@ -203,12 +224,44 @@ describe('online game result persistence', () => {
       },
     });
     const request = {
-      json: async () => ({ action: 'move', move: 'Qg7#' }),
+      json: async () => ({ action: 'move', move: 'Qh4#' }),
     } as NextRequest;
 
     const response = await POST(request, { params: Promise.resolve({ gameId }) });
 
     expect(response.status).toBe(403);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('refuses to mutate a game whose persisted move history disagrees with its FEN', async () => {
+    const gameQuery = {
+      select: jest.fn(),
+      eq: jest.fn(),
+      maybeSingle: jest.fn().mockResolvedValue({
+        data: {
+          id: gameId,
+          white_player_id: whitePlayerId,
+          black_player_id: blackPlayerId,
+          status: 'in_progress',
+          result: 'in_progress',
+          moves: ['e4'],
+          fen: checkmateFen,
+        },
+        error: null,
+      }),
+    };
+    gameQuery.select.mockReturnValue(gameQuery);
+    gameQuery.eq.mockReturnValue(gameQuery);
+    mockedCreateAdminClient.mockReturnValue({
+      from: jest.fn(() => gameQuery),
+      rpc,
+    });
+
+    const response = await POST({
+      json: async () => ({ action: 'move', move: 'e4' }),
+    } as NextRequest, { params: Promise.resolve({ gameId }) });
+
+    expect(response.status).toBe(500);
     expect(rpc).not.toHaveBeenCalled();
   });
 

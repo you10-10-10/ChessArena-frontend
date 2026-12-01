@@ -27,17 +27,20 @@ describe('database migration runner', () => {
     }
   });
 
-  it('applies friendship RPCs in the same transaction as the schema', async () => {
+  it('applies friendship and serialized matchmaking RPCs in the schema transaction', async () => {
     await runMigrations();
 
     const client = mockedClient.mock.results[0].value;
     const queries = client.query.mock.calls.map(([query]) => query);
 
+    expect(queries).toHaveLength(5);
     expect(queries[0]).toBe('BEGIN');
     expect(queries[1]).toContain('CREATE TABLE IF NOT EXISTS friendships');
     expect(queries[2]).toContain('CREATE OR REPLACE FUNCTION public.send_friend_request');
     expect(queries[2]).toContain('CREATE OR REPLACE FUNCTION public.respond_friend_request');
-    expect(queries[3]).toBe('COMMIT');
+    expect(queries[3]).toContain('CREATE OR REPLACE FUNCTION public.join_matchmaking');
+    expect(queries[3]).toContain("pg_advisory_xact_lock(hashtext('chessarena-matchmaking'))");
+    expect(queries[4]).toBe('COMMIT');
   });
 
   it('applies the existing-installation compatibility patch by itself', async () => {
@@ -53,19 +56,22 @@ describe('database migration runner', () => {
     expect(queries[2]).toBe('COMMIT');
   });
 
-  it('applies compatibility, invitation, and challenge migrations together for friend play', async () => {
+  it('applies compatibility, matchmaking, invitation, and challenge migrations together for friend play', async () => {
     await runMigrations('friendPlay');
 
     const client = mockedClient.mock.results[0].value;
     const queries = client.query.mock.calls.map(([query]) => query);
 
-    expect(queries).toHaveLength(5);
+    expect(queries).toHaveLength(7);
     expect(queries[0]).toBe('BEGIN');
     expect(queries[1]).toContain('CREATE OR REPLACE FUNCTION public.apply_online_game_action');
-    expect(queries[2]).toContain('CREATE OR REPLACE FUNCTION public.send_game_invitation');
-    expect(queries[2]).toContain('CREATE OR REPLACE FUNCTION public.respond_game_invitation');
-    expect(queries[3]).toContain('CREATE OR REPLACE FUNCTION public.accept_shareable_game_challenge');
-    expect(queries[3]).toContain('recipient_id');
-    expect(queries[4]).toBe('COMMIT');
+    expect(queries[2]).toContain('CREATE OR REPLACE FUNCTION public.join_matchmaking');
+    expect(queries[2]).toContain("pg_advisory_xact_lock(hashtext('chessarena-matchmaking'))");
+    expect(queries[3]).toContain('CREATE OR REPLACE FUNCTION public.send_game_invitation');
+    expect(queries[4]).toContain('CREATE OR REPLACE FUNCTION public.respond_game_invitation');
+    expect(queries[4]).toContain('One or both players already have an active game');
+    expect(queries[5]).toContain('CREATE OR REPLACE FUNCTION public.accept_shareable_game_challenge');
+    expect(queries[5]).toContain('recipient_id');
+    expect(queries[6]).toBe('COMMIT');
   });
 });

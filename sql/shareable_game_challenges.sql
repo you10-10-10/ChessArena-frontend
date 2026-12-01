@@ -199,6 +199,21 @@ BEGIN
     RETURN jsonb_build_object('status', 'expired');
   END IF;
 
+  PERFORM pg_advisory_xact_lock(hashtext('chessarena-matchmaking'));
+  IF EXISTS (
+    SELECT 1
+    FROM public.games
+    WHERE status = 'in_progress'
+      AND result = 'in_progress'
+      AND (
+        white_player_id IN (challenge.creator_id, requesting_user)
+        OR black_player_id IN (challenge.creator_id, requesting_user)
+      )
+  ) THEN
+    RAISE EXCEPTION 'One or both players already have an active game'
+      USING ERRCODE = '40001';
+  END IF;
+
   IF challenge.selected_color = 'white' THEN
     white_id := challenge.creator_id;
     black_id := requesting_user;
@@ -229,6 +244,10 @@ BEGIN
     'in_progress'
   )
   RETURNING id INTO new_game_id;
+
+  DELETE FROM public.matchmaking_queue
+  WHERE user_id IN (challenge.creator_id, requesting_user)
+    AND status = 'queued';
 
   UPDATE public.shareable_game_challenges
   SET status = 'accepted', accepted_by = requesting_user, game_id = new_game_id

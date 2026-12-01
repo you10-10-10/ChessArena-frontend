@@ -20,9 +20,11 @@ describe('game invitation acceptance response', () => {
   const mockedCreateServerClient = createServerClient as unknown as jest.Mock;
   const mockedCreateAdminClient = createAdminClient as unknown as jest.Mock;
   const rpc = jest.fn();
+  const from = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
+    from.mockReset();
     rpc.mockResolvedValue({
       data: { status: 'accepted', game_id: gameId },
       error: null,
@@ -34,6 +36,7 @@ describe('game invitation acceptance response', () => {
           error: null,
         }),
       },
+      from,
       rpc,
     });
   });
@@ -132,13 +135,21 @@ describe('game invitation acceptance response', () => {
     };
     invitationQuery.select.mockReturnValue(invitationQuery);
     invitationQuery.eq.mockReturnValue(invitationQuery);
-    mockedCreateAdminClient.mockReturnValue({
-      from: jest.fn(() => invitationQuery),
-    });
+    from.mockReturnValue(invitationQuery);
     const request = new Request('http://localhost/api/invitations', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ invitationId, action: 'accept' }),
+    });
+    mockedCreateServerClient.mockResolvedValue({
+      auth: {
+        getUser: jest.fn().mockResolvedValue({
+          data: { user: { id: userId } },
+          error: null,
+        }),
+      },
+      from,
+      rpc,
     });
 
     const response = await PATCH(request);
@@ -148,6 +159,8 @@ describe('game invitation acceptance response', () => {
       status: 'accepted',
       gameId,
     });
+    expect(mockedCreateAdminClient).not.toHaveBeenCalled();
+    expect(from).toHaveBeenCalledWith('game_invitations');
     expect(invitationQuery.eq).toHaveBeenNthCalledWith(1, 'id', invitationId);
     expect(invitationQuery.eq).toHaveBeenNthCalledWith(2, 'receiver_id', userId);
   });
@@ -174,28 +187,6 @@ describe('game invitation acceptance response', () => {
       data: null,
       error: { code: 'PGRST202', message: 'function not found' },
     });
-    const invitationQuery = {
-      select: jest.fn(),
-      eq: jest.fn(),
-      maybeSingle: jest.fn().mockResolvedValue({
-        data: {
-          id: invitationId,
-          sender_id: '00000000-0000-4000-8000-000000000009',
-          receiver_id: userId,
-          status: 'pending',
-          expires_at: new Date(Date.now() + 60_000).toISOString(),
-          game_id: null,
-        },
-        error: null,
-      }),
-    };
-    invitationQuery.select.mockReturnValue(invitationQuery);
-    invitationQuery.eq.mockReturnValue(invitationQuery);
-    const from = jest.fn((table: string) => {
-      if (table !== 'game_invitations') throw new Error(`Unexpected table: ${table}`);
-      return invitationQuery;
-    });
-    mockedCreateAdminClient.mockReturnValue({ from });
     const request = new Request('http://localhost/api/invitations', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -205,9 +196,10 @@ describe('game invitation acceptance response', () => {
     const response = await PATCH(request);
 
     expect(response.status).toBe(503);
-    expect(from).toHaveBeenCalledTimes(1);
+    expect(from).not.toHaveBeenCalled();
+    expect(mockedCreateAdminClient).not.toHaveBeenCalled();
     await expect(response.json()).resolves.toMatchObject({
-      error: expect.stringContaining('atomic respond_game_invitation'),
+      error: expect.stringContaining('sql/game_invitations.sql'),
     });
   });
 });

@@ -7,13 +7,16 @@ const migrationSets = {
   default: [
     '../sql/schema.sql',
     '../sql/fix_friendships.sql',
+    '../sql/fix_instant_matchmaking.sql',
   ],
   compatibility: [
     '../sql/fix_matchmaking_and_seed_puzzles.sql',
   ],
   friendPlay: [
     '../sql/fix_matchmaking_and_seed_puzzles.sql',
+    '../sql/fix_instant_matchmaking.sql',
     '../sql/game_invitations.sql',
+    '../sql/fix_game_invitations.sql',
     '../sql/shareable_game_challenges.sql',
   ],
 };

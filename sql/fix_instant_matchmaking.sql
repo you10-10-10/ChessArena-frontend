@@ -15,6 +15,12 @@ ALTER TABLE public.matchmaking_queue
 CREATE INDEX IF NOT EXISTS idx_matchmaking_waiting_instant
   ON public.matchmaking_queue(time_control, joined_at)
   WHERE status = 'queued';
+CREATE INDEX IF NOT EXISTS idx_games_active_white_player
+  ON public.games(white_player_id)
+  WHERE status = 'in_progress' AND result = 'in_progress';
+CREATE INDEX IF NOT EXISTS idx_games_active_black_player
+  ON public.games(black_player_id)
+  WHERE status = 'in_progress' AND result = 'in_progress';
 
 ALTER TABLE public.matchmaking_queue ENABLE ROW LEVEL SECURITY;
 
@@ -274,6 +280,8 @@ BEGIN
   IF requesting_user IS NULL THEN
     RAISE EXCEPTION 'Authentication required' USING ERRCODE = '28000';
   END IF;
+
+  PERFORM pg_advisory_xact_lock(hashtext('chessarena-matchmaking'));
 
   DELETE FROM public.matchmaking_queue
   WHERE user_id = requesting_user

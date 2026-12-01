@@ -72,6 +72,13 @@ BEGIN
     RAISE EXCEPTION 'You cannot invite yourself';
   END IF;
 
+  PERFORM pg_advisory_xact_lock(hashtext(
+    'chessarena-invitation:'
+    || LEAST(requesting_user::TEXT, target_user::TEXT)
+    || ':'
+    || GREATEST(requesting_user::TEXT, target_user::TEXT)
+  ));
+
   IF p_game_mode NOT IN ('standard', 'rapid', 'blitz', 'custom') THEN
     RAISE EXCEPTION 'Invalid game mode';
   END IF;
@@ -88,7 +95,12 @@ BEGIN
   UPDATE public.game_invitations
   SET status = 'expired', updated_at = NOW()
   WHERE status = 'pending'
-    AND expires_at < NOW();
+    AND expires_at <= NOW()
+    AND (
+      (sender_id = requesting_user AND receiver_id = target_user)
+      OR
+      (sender_id = target_user AND receiver_id = requesting_user)
+    );
 
   -- Prevent duplicate pending invitation between same sender & receiver
   SELECT id INTO existing_pending_id
@@ -206,6 +218,21 @@ BEGIN
     RAISE EXCEPTION 'Only the recipient can accept this invitation';
   END IF;
 
+  PERFORM pg_advisory_xact_lock(hashtext('chessarena-matchmaking'));
+  IF EXISTS (
+    SELECT 1
+    FROM public.games
+    WHERE status = 'in_progress'
+      AND result = 'in_progress'
+      AND (
+        white_player_id IN (invitation.sender_id, invitation.receiver_id)
+        OR black_player_id IN (invitation.sender_id, invitation.receiver_id)
+      )
+  ) THEN
+    RAISE EXCEPTION 'One or both players already have an active game'
+      USING ERRCODE = '40001';
+  END IF;
+
   -- Determine colors
   IF invitation.selected_color = 'white' THEN
     white_id := invitation.sender_id;
@@ -241,6 +268,10 @@ BEGIN
   IF new_game_id IS NULL THEN
     RAISE EXCEPTION 'Unable to create multiplayer game room';
   END IF;
+
+  DELETE FROM public.matchmaking_queue
+  WHERE user_id IN (invitation.sender_id, invitation.receiver_id)
+    AND status = 'queued';
 
   UPDATE public.game_invitations
   SET status = 'accepted',

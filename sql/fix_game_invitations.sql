@@ -62,11 +62,35 @@ BEGIN
     RAISE EXCEPTION 'You cannot invite yourself';
   END IF;
 
+  IF p_game_mode IS NULL OR p_game_mode NOT IN ('standard', 'rapid', 'blitz', 'custom') THEN
+    RAISE EXCEPTION 'Invalid game mode' USING ERRCODE = '22023';
+  END IF;
+  IF p_time_control IS NULL OR p_time_control NOT IN (
+    '1+0', '3+0', '3+2', '5+0', '10+0', '10+5', '15+10'
+  ) THEN
+    RAISE EXCEPTION 'Invalid time control' USING ERRCODE = '22023';
+  END IF;
+  IF p_selected_color IS NULL OR p_selected_color NOT IN ('white', 'black', 'random') THEN
+    RAISE EXCEPTION 'Invalid color choice' USING ERRCODE = '22023';
+  END IF;
+
+  PERFORM pg_advisory_xact_lock(hashtext(
+    'chessarena-invitation:'
+    || LEAST(requesting_user::TEXT, target_user::TEXT)
+    || ':'
+    || GREATEST(requesting_user::TEXT, target_user::TEXT)
+  ));
+
   -- Expire old pending invites
   UPDATE public.game_invitations
   SET status = 'expired', updated_at = NOW()
   WHERE status = 'pending'
-    AND expires_at < NOW();
+    AND expires_at <= NOW()
+    AND (
+      (sender_id = requesting_user AND receiver_id = target_user)
+      OR
+      (sender_id = target_user AND receiver_id = requesting_user)
+    );
 
   -- Check existing pending invite between these users
   SELECT id INTO existing_pending_id
@@ -180,6 +204,21 @@ BEGIN
       RAISE EXCEPTION 'Only the recipient can accept this invitation';
     END IF;
 
+    PERFORM pg_advisory_xact_lock(hashtext('chessarena-matchmaking'));
+    IF EXISTS (
+      SELECT 1
+      FROM public.games
+      WHERE status = 'in_progress'
+        AND result = 'in_progress'
+        AND (
+          white_player_id IN (invitation.sender_id, invitation.receiver_id)
+          OR black_player_id IN (invitation.sender_id, invitation.receiver_id)
+        )
+    ) THEN
+      RAISE EXCEPTION 'One or both players already have an active game'
+        USING ERRCODE = '40001';
+    END IF;
+
     IF invitation.selected_color = 'white' THEN
       white_id := invitation.sender_id;
       black_id := invitation.receiver_id;
@@ -208,6 +247,10 @@ BEGIN
       invitation.time_control, 'in_progress', 'in_progress'
     )
     RETURNING id INTO new_game_id;
+
+    DELETE FROM public.matchmaking_queue
+    WHERE user_id IN (invitation.sender_id, invitation.receiver_id)
+      AND status = 'queued';
 
     UPDATE public.game_invitations
     SET status = 'accepted',

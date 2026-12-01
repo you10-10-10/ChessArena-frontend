@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
@@ -38,8 +38,11 @@ export default function GamePage() {
   const [loading, setLoading] = useState(true);
   const [savingMove, setSavingMove] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const loadRequestRef = useRef(0);
+  const latestGameRef = useRef<GameResponse | null>(null);
 
   const loadGame = useCallback(async () => {
+    const requestId = ++loadRequestRef.current;
     if (authLoading) return;
     if (!user) {
       setError('Sign in with a game participant account to view this game.');
@@ -63,12 +66,36 @@ export default function GamePage() {
       if (nextGame.whitePlayerId !== user.id && nextGame.blackPlayerId !== user.id) {
         throw new Error('You are not a participant in this game.');
       }
-      const nextEngine = new GameEngine(nextGame.fen);
+      if (requestId !== loadRequestRef.current) return;
+      const currentGame = latestGameRef.current;
+      if (
+        currentGame?.id === nextGame.id
+        && (
+          nextGame.moves.length < currentGame.moves.length
+          || (
+            (currentGame.status === 'completed' || currentGame.status === 'abandoned')
+            && nextGame.status === 'in_progress'
+          )
+        )
+      ) {
+        return;
+      }
+
+      const nextEngine = new GameEngine();
+      if (!nextEngine.loadMoves(nextGame.moves, nextGame.fen)) {
+        throw new Error('Game data is invalid');
+      }
+      const sameHistory = currentGame?.id === nextGame.id
+        && currentGame.fen === nextGame.fen
+        && currentGame.moves.length === nextGame.moves.length
+        && currentGame.moves.every((move, index) => move === nextGame.moves[index]);
+      latestGameRef.current = nextGame;
       setIsWhitePlayer(nextGame.whitePlayerId === user.id);
       setGame(nextGame);
-      setEngine(current => current?.fen === nextEngine.fen ? current : nextEngine);
+      setEngine(current => sameHistory && current?.fen === nextEngine.fen ? current : nextEngine);
       setError(null);
     } catch (loadError) {
+      if (requestId !== loadRequestRef.current) return;
       const message = loadError instanceof TypeError
         ? 'Network error while loading the game. Check your connection and retry.'
         : loadError instanceof Error ? loadError.message : 'Unable to load game.';
@@ -81,7 +108,7 @@ export default function GamePage() {
       });
       setError(message);
     } finally {
-      setLoading(false);
+      if (requestId === loadRequestRef.current) setLoading(false);
     }
   }, [authLoading, gameId, user]);
 

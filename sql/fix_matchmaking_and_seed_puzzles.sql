@@ -55,6 +55,22 @@ SELECT
 FROM username_candidates AS candidate
 ON CONFLICT (id) DO NOTHING;
 
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM public.profiles
+    GROUP BY LOWER(username)
+    HAVING COUNT(*) > 1
+  ) THEN
+    RAISE EXCEPTION 'Cannot enforce case-insensitive username uniqueness: resolve existing case-insensitive username collisions, then rerun the migration.';
+  END IF;
+END;
+$$;
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_profiles_username_lower
+  ON public.profiles (LOWER(username));
+
 INSERT INTO public.user_preferences (user_id, preferences)
 SELECT
   p.id,
