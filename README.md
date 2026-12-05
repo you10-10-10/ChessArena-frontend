@@ -46,11 +46,9 @@ Use Supabase for persistent data storage. Copy `.env.example` to `.env.local`, t
 npm run db:migrate
 ```
 
-Never expose `SUPABASE_SERVICE_KEY` or `DATABASE_URL` to the browser or commit them. The schema migration creates tables, indexes, profile/leaderboard triggers, matchmaking/tournament RPCs, server-only transactional game-result/Elo updates, row-level security policies, and two curated beginner mate-in-one puzzles. It also separates private preferences and hides puzzle solutions from public database roles. Do not run it with a publishable/anon key.
+Never expose `SUPABASE_SERVICE_KEY` or `DATABASE_URL` to the browser or commit them. The migration runner applies the schema, player-intelligence, matchmaking/game-result compatibility, friend-invitation, and shareable-challenge SQL in order, within a transaction. This includes invitation/game Realtime publication setup, row-level security policies, and two curated beginner mate-in-one puzzles. It also separates private preferences and hides puzzle solutions from public database roles. Review the SQL and test it on a non-production project first; establish a recoverable backup before applying schema changes to production. Do not run it with a publishable/anon key.
 
-For an existing Supabase project where the `games` table predates these columns, existing accounts are missing profiles, or you want the new club/tournament features, private friend messaging, and starter puzzles, apply `sql/fix_matchmaking_and_seed_puzzles.sql` in the Supabase SQL Editor. This compatibility patch is safe to rerun. Private messages are limited to accepted, non-blocked friendships and refresh automatically; real-time delivery is not configured.
-
-Shareable friend challenges also require `sql/shareable_game_challenges.sql`. Apply it in the Supabase SQL Editor, or run `npm run db:migrate` with the verified Session Pooler `DATABASE_URL`. Challenge links expire after one hour and require both players to sign in.
+For an existing Supabase project where the `games` table predates these columns, existing accounts are missing profiles, or you want the matchmaking/game-result compatibility updates, apply `sql/fix_matchmaking_and_seed_puzzles.sql` before the invitation and challenge migrations. `npm run db:migrate` includes that ordering. Private messages are limited to accepted, non-blocked friendships and refresh automatically; real-time delivery is not configured. Shareable challenge links expire after one hour and require both players to sign in.
 
 ## Development
 

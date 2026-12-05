@@ -57,6 +57,16 @@ describe('GameEngine', () => {
     expect(game.fen).toBe('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
   });
 
+  it('replays persisted online moves and rejects a FEN that does not match the history', () => {
+    const game = new GameEngine();
+    expect(game.loadMoves(['e4', 'e5', 'Nf3'])).toBe(true);
+    expect(game.moveHistory.map(({ move }) => move)).toEqual(['e4', 'e5', 'Nf3']);
+
+    const currentFen = game.fen;
+    expect(game.loadMoves(['e4', 'e5'], currentFen)).toBe(false);
+    expect(game.fen).toBe(currentFen);
+  });
+
   describe('isLegalPuzzleSolution', () => {
     const startingPosition = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 

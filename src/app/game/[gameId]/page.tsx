@@ -1,9 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
+import { supabase } from '@/lib/supabase/client';
 import { GameEngine } from '@/lib/chess/game';
 import ChessBoard from '@/components/ChessBoard';
 
@@ -31,8 +32,10 @@ export default function GamePage() {
   const [loading, setLoading] = useState(true);
   const [savingMove, setSavingMove] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const gameRequestRef = useRef(0);
 
   const loadGame = useCallback(async () => {
+    const requestId = ++gameRequestRef.current;
     if (authLoading) return;
     if (!user) {
       setError('Sign in with a game participant account to view this game.');
@@ -56,25 +59,56 @@ export default function GamePage() {
       if (nextGame.whitePlayerId !== user.id && nextGame.blackPlayerId !== user.id) {
         throw new Error('You are not a participant in this game.');
       }
-      const nextEngine = new GameEngine(nextGame.fen);
-      setIsWhitePlayer(nextGame.whitePlayerId === user.id);
-      setGame(nextGame);
-      setEngine(current => current?.fen === nextEngine.fen ? current : nextEngine);
-      setError(null);
+      const nextEngine = new GameEngine();
+      if (!nextEngine.loadMoves(nextGame.moves, nextGame.fen)) {
+        throw new Error('The saved move history does not match the game position.');
+      }
+      if (requestId === gameRequestRef.current) {
+        setIsWhitePlayer(nextGame.whitePlayerId === user.id);
+        setGame(nextGame);
+        setEngine(current => {
+          const currentMoves = current?.moveHistory.map(({ move }) => move).join('\u0000');
+          const nextMoves = nextEngine.moveHistory.map(({ move }) => move).join('\u0000');
+          return current?.fen === nextEngine.fen && currentMoves === nextMoves ? current : nextEngine;
+        });
+        setError(null);
+      }
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : 'Unable to load game.');
+      if (requestId === gameRequestRef.current) {
+        setError(loadError instanceof Error ? loadError.message : 'Unable to load game.');
+      }
     } finally {
-      setLoading(false);
+      if (requestId === gameRequestRef.current) setLoading(false);
     }
   }, [authLoading, gameId, user]);
 
   useEffect(() => {
     void loadGame();
-    const poll = window.setInterval(() => {
-      if (!savingMove && game?.status === 'in_progress') void loadGame();
-    }, 2000);
-    return () => window.clearInterval(poll);
-  }, [game?.status, loadGame, savingMove]);
+    const poll = window.setInterval(() => void loadGame(), 3000);
+    const realtimeClient = supabase;
+    if (!realtimeClient || !gameId) {
+      return () => window.clearInterval(poll);
+    }
+
+    const channel = realtimeClient
+      .channel(`game:${gameId}`)
+      .on('postgres_changes', {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'games',
+        filter: `id=eq.${gameId}`,
+      }, () => void loadGame())
+      .subscribe((status) => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          console.error('Game realtime subscription failed:', { gameId, status });
+        }
+      });
+
+    return () => {
+      window.clearInterval(poll);
+      void realtimeClient.removeChannel(channel);
+    };
+  }, [gameId, loadGame]);
 
   const handleMove = async (move: string) => {
     if (!game || savingMove || game.status !== 'in_progress') return;

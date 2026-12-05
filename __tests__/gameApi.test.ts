@@ -1,7 +1,8 @@
 /** @jest-environment node */
 
 import type { NextRequest } from 'next/server';
-import { POST } from '../src/app/api/games/[gameId]/route';
+import { GET, POST } from '../src/app/api/games/[gameId]/route';
+import { GameEngine } from '../src/lib/chess/game';
 import { createAdminClient } from '../src/lib/supabase/admin';
 import { createServerClient } from '../src/lib/supabase/server';
 
@@ -16,7 +17,13 @@ jest.mock('../src/lib/supabase/server', () => ({
 const gameId = '00000000-0000-4000-8000-000000000001';
 const whitePlayerId = '00000000-0000-4000-8000-000000000002';
 const blackPlayerId = '00000000-0000-4000-8000-000000000003';
-const checkmateFen = '7k/8/5KQ1/8/8/8/8/8 w - - 0 1';
+const checkmatePrelude = ['e4', 'e5', 'Qh5', 'Nc6', 'Bc4', 'Nf6'];
+
+function getCheckmatePosition() {
+  const game = new GameEngine();
+  for (const move of checkmatePrelude) game.move(move);
+  return { moves: checkmatePrelude, fen: game.fen };
+}
 
 describe('online game result persistence', () => {
   const mockedCreateServerClient = createServerClient as unknown as jest.Mock<Promise<unknown>, []>;
@@ -25,6 +32,7 @@ describe('online game result persistence', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    const position = getCheckmatePosition();
     const gameQuery = {
       select: jest.fn(),
       eq: jest.fn(),
@@ -39,8 +47,8 @@ describe('online game result persistence', () => {
         black_player_id: blackPlayerId,
         status: 'in_progress',
         result: 'in_progress',
-        moves: [],
-        fen: checkmateFen,
+        moves: position.moves,
+        fen: position.fen,
       },
       error: null,
     });
@@ -67,9 +75,88 @@ describe('online game result persistence', () => {
     });
   });
 
+  it('loads a participant game through the authenticated client and replays its move history', async () => {
+    const position = getCheckmatePosition();
+    const query = {
+      select: jest.fn(),
+      eq: jest.fn(),
+      maybeSingle: jest.fn().mockResolvedValue({
+        data: {
+          id: gameId,
+          white_player_id: whitePlayerId,
+          black_player_id: blackPlayerId,
+          white_rating: 1200,
+          black_rating: 1200,
+          white_rating_change: null,
+          black_rating_change: null,
+          time_control: '3+2',
+          status: 'in_progress',
+          result: 'in_progress',
+          moves: position.moves,
+          fen: position.fen,
+          started_at: null,
+          ended_at: null,
+        },
+        error: null,
+      }),
+    };
+    query.select.mockReturnValue(query);
+    query.eq.mockReturnValue(query);
+    mockedCreateServerClient.mockResolvedValue({
+      auth: {
+        getUser: jest.fn().mockResolvedValue({
+          data: { user: { id: whitePlayerId } },
+          error: null,
+        }),
+      },
+      from: jest.fn(() => query),
+    });
+
+    const response = await GET({} as NextRequest, { params: Promise.resolve({ gameId }) });
+    const payload = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(payload.moves).toEqual(checkmatePrelude);
+    expect(mockedCreateAdminClient).not.toHaveBeenCalled();
+  });
+
+  it('rejects saved move history that does not match the persisted board position', async () => {
+    const query = {
+      select: jest.fn(),
+      eq: jest.fn(),
+      maybeSingle: jest.fn().mockResolvedValue({
+        data: {
+          id: gameId,
+          white_player_id: whitePlayerId,
+          black_player_id: blackPlayerId,
+          moves: ['e4'],
+          fen: new GameEngine().fen,
+        },
+        error: null,
+      }),
+    };
+    query.select.mockReturnValue(query);
+    query.eq.mockReturnValue(query);
+    mockedCreateServerClient.mockResolvedValue({
+      auth: {
+        getUser: jest.fn().mockResolvedValue({
+          data: { user: { id: whitePlayerId } },
+          error: null,
+        }),
+      },
+      from: jest.fn(() => query),
+    });
+
+    const response = await GET({} as NextRequest, { params: Promise.resolve({ gameId }) });
+    const payload = await response.json();
+
+    expect(response.status).toBe(500);
+    expect(payload.error).toBe('Game data is invalid');
+  });
+
   it('uses the atomic database operation to save a checkmate and rating result', async () => {
     const request = {
-      json: async () => ({ action: 'move', move: 'Qg7#' }),
+      json: async () => ({ action: 'move', move: 'Qxf7#' }),
     } as NextRequest;
 
     const response = await POST(request, { params: Promise.resolve({ gameId }) });
@@ -80,7 +167,7 @@ describe('online game result persistence', () => {
       p_game_id: gameId,
       p_actor_id: whitePlayerId,
       p_action: 'move',
-      p_moves: ['Qg7#'],
+      p_moves: [...checkmatePrelude, 'Qxf7#'],
       p_result: 'white_wins',
     }));
     expect(payload).toMatchObject({
@@ -102,7 +189,7 @@ describe('online game result persistence', () => {
       },
     });
     const request = {
-      json: async () => ({ action: 'move', move: 'Qg7#' }),
+      json: async () => ({ action: 'move', move: 'Qxf7#' }),
     } as NextRequest;
 
     const response = await POST(request, { params: Promise.resolve({ gameId }) });
@@ -123,7 +210,7 @@ describe('online game result persistence', () => {
       p_game_id: gameId,
       p_actor_id: whitePlayerId,
       p_action: 'resign',
-      p_expected_fen: checkmateFen,
+      p_expected_fen: getCheckmatePosition().fen,
     }));
   });
 

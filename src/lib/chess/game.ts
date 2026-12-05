@@ -195,6 +195,23 @@ export class GameEngine {
     }
   }
 
+  loadMoves(moves: readonly string[], expectedFen?: string): boolean {
+    const chess = new Chess();
+    const initialFen = chess.fen();
+
+    try {
+      for (const move of moves) chess.move(move);
+    } catch {
+      return false;
+    }
+
+    if (expectedFen && chess.fen() !== expectedFen) return false;
+
+    this.chess = chess;
+    this.initialFen = initialFen;
+    return true;
+  }
+
   getBoard(): (string | null)[][] {
     return this.chess.board().map(row => row.map(piece => piece?.type || null));
   }

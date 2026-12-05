@@ -1,8 +1,10 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
+import { supabase } from '@/lib/supabase/client';
 import { Search, UserPlus, Clock, X, Check, AlertCircle, Sparkles, Copy, Link2 } from 'lucide-react';
 
 interface PlayerProfile {
@@ -20,7 +22,7 @@ interface GameInvitation {
   game_mode: string;
   time_control: string;
   selected_color: string;
-  status: string;
+  status: 'pending' | 'accepted' | 'declined' | 'cancelled' | 'expired';
   game_id: string | null;
   expires_at: string;
   created_at: string;
@@ -52,28 +54,62 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
   const [challengeUrl, setChallengeUrl] = useState<string | null>(null);
   const [challengeRecipient, setChallengeRecipient] = useState('');
 
-  const searchTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const invitationRequestRef = useRef(0);
 
-  const fetchInvitations = async () => {
+  const fetchInvitations = useCallback(async () => {
     if (!user) return;
+    const requestId = ++invitationRequestRef.current;
     try {
       const response = await fetch('/api/invitations', { cache: 'no-store' });
       const payload = await response.json();
-      if (response.ok) {
+      if (requestId === invitationRequestRef.current && response.ok) {
         setSentInvitations(payload.sent || []);
         setReceivedInvitations(payload.received || []);
+      } else if (!response.ok) {
+        console.error('Failed to load invitations:', payload.error || response.status);
       }
     } catch (err) {
-      console.error('Failed to load invitations:', err);
+      if (requestId === invitationRequestRef.current) {
+        console.error('Failed to load invitations:', err);
+      }
     }
-  };
+  }, [user]);
 
   useEffect(() => {
     if (!isOpen || !user) return;
     void fetchInvitations();
-    const interval = setInterval(() => void fetchInvitations(), 3000);
-    return () => clearInterval(interval);
-  }, [isOpen, user]);
+    const interval = setInterval(() => void fetchInvitations(), 5000);
+    const realtimeClient = supabase;
+    if (!realtimeClient) {
+      return () => clearInterval(interval);
+    }
+
+    const channel = realtimeClient
+      .channel(`game-invitations:${user.id}`)
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'game_invitations',
+        filter: `receiver_id=eq.${user.id}`,
+      }, () => void fetchInvitations())
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'game_invitations',
+        filter: `sender_id=eq.${user.id}`,
+      }, () => void fetchInvitations())
+      .subscribe((status) => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          console.error('Invitation realtime subscription failed:', { userId: user.id, status });
+        }
+      });
+
+    return () => {
+      clearInterval(interval);
+      void realtimeClient.removeChannel(channel);
+    };
+  }, [fetchInvitations, isOpen, user]);
 
   useEffect(() => {
     if (!searchQuery || searchQuery.trim().length < 2) {
@@ -84,25 +120,30 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
 
     if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
 
+    const controller = new AbortController();
     setSearching(true);
     searchTimerRef.current = setTimeout(async () => {
       try {
-        const response = await fetch(`/api/players/search?q=${encodeURIComponent(searchQuery.trim())}`);
+        const response = await fetch(
+          `/api/players/search?q=${encodeURIComponent(searchQuery.trim())}`,
+          { signal: controller.signal },
+        );
         const payload = await response.json();
-        if (response.ok) {
+        if (!controller.signal.aborted && response.ok) {
           setSearchResults(payload.players || []);
-        } else {
+        } else if (!controller.signal.aborted) {
           setSearchResults([]);
         }
-      } catch (err) {
-        setSearchResults([]);
+      } catch {
+        if (!controller.signal.aborted) setSearchResults([]);
       } finally {
-        setSearching(false);
+        if (!controller.signal.aborted) setSearching(false);
       }
     }, 350);
 
     return () => {
       if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+      controller.abort();
     };
   }, [searchQuery]);
 
@@ -425,7 +466,7 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
                 </div>
                 <div>
                   <p className="font-bold text-base text-text-primary">@{selectedPlayer.username}</p>
-                  <p className="text-xs text-text-secondary">Rating: {selectedPlayer.rating} · Online</p>
+                  <p className="text-xs text-text-secondary">Rating: {selectedPlayer.rating}</p>
                 </div>
               </div>
               <button
@@ -505,31 +546,46 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
           </div>
         )}
 
-        {/* Sent Pending Invitations Management */}
+        {/* Sent invitations, including recently accepted games */}
         {sentInvitations.length > 0 && (
           <div className="mt-8 pt-6 border-t border-text-secondary/15">
             <h3 className="text-sm font-bold text-text-secondary mb-3 flex items-center gap-2">
               <Clock className="w-4 h-4 text-accent" />
-              Pending Sent Invitations ({sentInvitations.length})
+              Sent Invitations ({sentInvitations.length})
             </h3>
             <div className="space-y-2">
-              {sentInvitations.map((inv) => (
-                <div key={inv.id} className="flex items-center justify-between bg-background-tertiary p-3 rounded-xl border border-text-secondary/10">
-                  <div>
-                    <p className="text-sm font-semibold text-text-primary">
-                      Invited <strong className="text-accent">@{inv.receiver?.username || 'Player'}</strong> ({inv.time_control})
-                    </p>
-                    <p className="text-xs text-text-secondary">Waiting for response…</p>
+              {sentInvitations.map((inv) => {
+                const acceptedGameId = inv.status === 'accepted' ? inv.game_id : null;
+                return (
+                  <div key={inv.id} className="flex items-center justify-between bg-background-tertiary p-3 rounded-xl border border-text-secondary/10">
+                    <div>
+                      <p className="text-sm font-semibold text-text-primary">
+                        Invited <strong className="text-accent">@{inv.receiver?.username || 'Player'}</strong> ({inv.time_control})
+                      </p>
+                      <p className="text-xs text-text-secondary">
+                        {acceptedGameId ? 'Invitation accepted' : 'Waiting for response…'}
+                      </p>
+                    </div>
+                    {acceptedGameId ? (
+                      <Link
+                        href={`/game/${encodeURIComponent(acceptedGameId)}`}
+                        onClick={onClose}
+                        className="px-3 py-1.5 bg-accent text-white text-xs font-semibold rounded-lg"
+                      >
+                        Play
+                      </Link>
+                    ) : (
+                      <button
+                        onClick={() => void handleRespond(inv.id, 'cancel')}
+                        disabled={submitting}
+                        className="px-3 py-1.5 bg-background hover:bg-red-500/20 text-text-secondary hover:text-red-300 text-xs font-semibold rounded-lg border border-text-secondary/20 transition-colors"
+                      >
+                        Cancel Invite
+                      </button>
+                    )}
                   </div>
-                  <button
-                    onClick={() => void handleRespond(inv.id, 'cancel')}
-                    disabled={submitting}
-                    className="px-3 py-1.5 bg-background hover:bg-red-500/20 text-text-secondary hover:text-red-300 text-xs font-semibold rounded-lg border border-text-secondary/20 transition-colors"
-                  >
-                    Cancel Invite
-                  </button>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Chess, type Square } from 'chess.js';
 import { parseTimeControl } from '@/lib/utils';
+import { GameEngine } from '@/lib/chess/game';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createServerClient } from '@/lib/supabase/server';
 
@@ -39,13 +40,13 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
       return NextResponse.json({ error: 'Invalid game ID' }, { status: 400 });
     }
 
-    const { user } = await getPlayer();
-    if (!user) {
+    const supabase = await createServerClient();
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) {
       return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
     }
 
-    const admin = createAdminClient();
-    const { data: game, error } = await admin
+    const { data: game, error } = await supabase
       .from('games')
       .select('id, white_player_id, black_player_id, white_rating, black_rating, white_rating_change, black_rating_change, time_control, status, result, moves, fen, started_at, ended_at')
       .eq('id', gameId)
@@ -61,8 +62,13 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
     if (game.white_player_id !== user.id && game.black_player_id !== user.id) {
       return NextResponse.json({ error: 'You are not a participant in this game' }, { status: 403 });
     }
-    if (!Array.isArray(game.moves) || !game.moves.every((move: unknown) => typeof move === 'string')) {
-      console.error('Game has invalid persisted move data:', game.id);
+    if (
+      typeof game.fen !== 'string'
+      || !Array.isArray(game.moves)
+      || !game.moves.every((move: unknown) => typeof move === 'string')
+      || !new GameEngine().loadMoves(game.moves, game.fen)
+    ) {
+      console.error('Game has invalid persisted state:', game.id);
       return NextResponse.json({ error: 'Game data is invalid' }, { status: 500 });
     }
 
@@ -117,7 +123,20 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
       return NextResponse.json({ error: 'Invalid move request' }, { status: 400 });
     }
 
-    const admin = createAdminClient();
+    let admin: ReturnType<typeof createAdminClient>;
+    try {
+      admin = createAdminClient();
+    } catch (error) {
+      console.error('Game action admin client is unavailable:', {
+        gameId,
+        userId: user.id,
+        message: error instanceof Error ? error.message : 'Unknown error',
+      });
+      return NextResponse.json(
+        { error: 'Online moves are not configured. Set the server-only SUPABASE_SERVICE_KEY.' },
+        { status: 503 },
+      );
+    }
     const { data: game, error: lookupError } = await admin
       .from('games')
       .select('id, white_player_id, black_player_id, status, result, moves, fen')
@@ -136,8 +155,12 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
     if (game.status !== 'in_progress' || game.result !== 'in_progress') {
       return NextResponse.json({ error: 'Game is not in progress' }, { status: 409 });
     }
-    if (typeof game.fen !== 'string' || !Array.isArray(game.moves) ||
-        !game.moves.every((move: unknown) => typeof move === 'string')) {
+    if (
+      typeof game.fen !== 'string'
+      || !Array.isArray(game.moves)
+      || !game.moves.every((move: unknown) => typeof move === 'string')
+      || !new GameEngine().loadMoves(game.moves, game.fen)
+    ) {
       console.error('Game has invalid persisted state:', game.id);
       return NextResponse.json({ error: 'Game data is invalid' }, { status: 500 });
     }

@@ -16,6 +16,8 @@ async function runMigrations() {
   const schemaPaths = [
     path.join(__dirname, '../sql/schema.sql'),
     path.join(__dirname, '../sql/player_intelligence.sql'),
+    path.join(__dirname, '../sql/fix_matchmaking_and_seed_puzzles.sql'),
+    path.join(__dirname, '../sql/game_invitations.sql'),
     path.join(__dirname, '../sql/shareable_game_challenges.sql'),
   ];
   const migrationSql = schemaPaths.map((schemaPath) => fs.readFileSync(schemaPath, 'utf8')).join('\n');

@@ -34,6 +34,25 @@ REVOKE ALL ON game_invitations FROM PUBLIC, anon, authenticated;
 GRANT SELECT (id, sender_id, receiver_id, game_mode, time_control, selected_color, status, game_id, expires_at, created_at, updated_at)
   ON game_invitations TO authenticated;
 
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN
+    IF NOT EXISTS (
+      SELECT 1 FROM pg_publication_tables
+      WHERE pubname = 'supabase_realtime' AND schemaname = 'public' AND tablename = 'game_invitations'
+    ) THEN
+      ALTER PUBLICATION supabase_realtime ADD TABLE public.game_invitations;
+    END IF;
+    IF NOT EXISTS (
+      SELECT 1 FROM pg_publication_tables
+      WHERE pubname = 'supabase_realtime' AND schemaname = 'public' AND tablename = 'games'
+    ) THEN
+      ALTER PUBLICATION supabase_realtime ADD TABLE public.games;
+    END IF;
+  END IF;
+END;
+$$;
+
 -- Function: Send Game Invitation by Username
 CREATE OR REPLACE FUNCTION public.send_game_invitation(
   p_recipient_username TEXT,
@@ -72,23 +91,35 @@ BEGIN
     RAISE EXCEPTION 'You cannot invite yourself';
   END IF;
 
-  IF p_game_mode NOT IN ('standard', 'rapid', 'blitz', 'custom') THEN
+  PERFORM pg_advisory_xact_lock(hashtext(
+    'chessarena-invitation:'
+    || LEAST(requesting_user::TEXT, target_user::TEXT)
+    || ':'
+    || GREATEST(requesting_user::TEXT, target_user::TEXT)
+  ));
+
+  IF p_game_mode IS NULL OR p_game_mode NOT IN ('standard', 'rapid', 'blitz', 'custom') THEN
     RAISE EXCEPTION 'Invalid game mode';
   END IF;
 
-  IF p_time_control NOT IN ('1+0', '3+0', '3+2', '5+0', '10+0', '10+5', '15+10') THEN
+  IF p_time_control IS NULL OR p_time_control NOT IN ('1+0', '3+0', '3+2', '5+0', '10+0', '10+5', '15+10') THEN
     RAISE EXCEPTION 'Invalid time control';
   END IF;
 
-  IF p_selected_color NOT IN ('white', 'black', 'random') THEN
+  IF p_selected_color IS NULL OR p_selected_color NOT IN ('white', 'black', 'random') THEN
     RAISE EXCEPTION 'Invalid color choice';
   END IF;
 
-  -- Expire old pending invites between these two users
+  -- Expire stale invitations for this pair before checking for duplicates.
   UPDATE public.game_invitations
   SET status = 'expired', updated_at = NOW()
   WHERE status = 'pending'
-    AND expires_at < NOW();
+    AND expires_at <= NOW()
+    AND (
+      (sender_id = requesting_user AND receiver_id = target_user)
+      OR
+      (sender_id = target_user AND receiver_id = requesting_user)
+    );
 
   -- Prevent duplicate pending invitation between same sender & receiver
   SELECT id INTO existing_pending_id
@@ -143,7 +174,7 @@ BEGIN
     RAISE EXCEPTION 'Authentication required';
   END IF;
 
-  IF p_action NOT IN ('accept', 'decline', 'cancel') THEN
+  IF p_action IS NULL OR p_action NOT IN ('accept', 'decline', 'cancel') THEN
     RAISE EXCEPTION 'Invalid action';
   END IF;
 
@@ -156,15 +187,29 @@ BEGIN
     RAISE EXCEPTION 'Invitation not found';
   END IF;
 
+  IF invitation.status = 'accepted'
+    AND p_action = 'accept'
+    AND invitation.receiver_id = requesting_user
+    AND invitation.game_id IS NOT NULL THEN
+    RETURN jsonb_build_object('status', 'accepted', 'gameId', invitation.game_id);
+  END IF;
+
+  IF p_action = 'cancel' AND invitation.sender_id <> requesting_user THEN
+    RAISE EXCEPTION 'Only the sender can cancel this invitation' USING ERRCODE = '42501';
+  END IF;
+  IF p_action IN ('accept', 'decline') AND invitation.receiver_id <> requesting_user THEN
+    RAISE EXCEPTION 'Only the recipient can respond to this invitation' USING ERRCODE = '42501';
+  END IF;
+
   IF invitation.status <> 'pending' THEN
     RAISE EXCEPTION 'Invitation is no longer pending';
   END IF;
 
-  IF invitation.expires_at < NOW() THEN
+  IF invitation.expires_at <= NOW() THEN
     UPDATE public.game_invitations
     SET status = 'expired', updated_at = NOW()
     WHERE id = p_invitation_id;
-    RAISE EXCEPTION 'Invitation has expired';
+    RETURN jsonb_build_object('status', 'expired');
   END IF;
 
   IF p_action = 'cancel' THEN
@@ -189,7 +234,22 @@ BEGIN
 
   -- Accept action
   IF invitation.receiver_id <> requesting_user THEN
-    RAISE EXCEPTION 'Only the recipient can accept this invitation';
+    RAISE EXCEPTION 'Only the recipient can accept this invitation' USING ERRCODE = '42501';
+  END IF;
+
+  PERFORM pg_advisory_xact_lock(hashtext('chessarena-matchmaking'));
+  IF EXISTS (
+    SELECT 1
+    FROM public.games
+    WHERE status = 'in_progress'
+      AND result = 'in_progress'
+      AND (
+        white_player_id IN (invitation.sender_id, invitation.receiver_id)
+        OR black_player_id IN (invitation.sender_id, invitation.receiver_id)
+      )
+  ) THEN
+    RAISE EXCEPTION 'One or both players already have an active game'
+      USING ERRCODE = '40001';
   END IF;
 
   -- Determine colors
@@ -228,6 +288,10 @@ BEGIN
     RAISE EXCEPTION 'Unable to create multiplayer game room';
   END IF;
 
+  DELETE FROM public.matchmaking_queue
+  WHERE user_id IN (invitation.sender_id, invitation.receiver_id)
+    AND status = 'queued';
+
   UPDATE public.game_invitations
   SET status = 'accepted',
       game_id = new_game_id,
@@ -245,3 +309,5 @@ REVOKE ALL ON FUNCTION public.send_game_invitation(TEXT, TEXT, TEXT, TEXT) FROM 
 REVOKE ALL ON FUNCTION public.respond_game_invitation(UUID, TEXT) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.send_game_invitation(TEXT, TEXT, TEXT, TEXT) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.respond_game_invitation(UUID, TEXT) TO authenticated;
+
+NOTIFY pgrst, 'reload schema';
