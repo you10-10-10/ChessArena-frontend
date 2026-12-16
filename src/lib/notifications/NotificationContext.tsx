@@ -286,7 +286,11 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     ].filter(Boolean);
 
     const friendshipRows = (friendshipsResult.data ?? []) as FriendshipRecord[];
-    const invitationRows = (invitationsResult.data ?? []) as InvitationRecord[];
+    const invitationRows: InvitationRecord[] = (invitationsResult.data ?? []).map((row) => ({
+      ...row,
+      sender: row.sender?.[0] ?? null,
+      receiver: row.receiver?.[0] ?? null,
+    }));
     const gameRows = (gamesResult.data ?? []) as GameRecord[];
     const messageRows = (messagesResult.data ?? []) as MessageRecord[];
     const profileIds = new Set<string>();

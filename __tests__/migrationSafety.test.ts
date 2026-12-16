@@ -151,7 +151,11 @@ describe('staging migration safety', () => {
     expect(migrations).toHaveLength(8);
     expect(validateMigrationHistory([], migrations)).toHaveLength(8);
 
-    const appliedRows = migrations.slice(0, 3).map((migration) => ({
+    const appliedRows = migrations.slice(0, 3).map((migration: {
+      ordinal: number;
+      name: string;
+      checksum: string;
+    }) => ({
       ordinal: migration.ordinal,
       migration_name: migration.name,
       checksum: migration.checksum,

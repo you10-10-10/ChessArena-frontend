@@ -123,7 +123,7 @@ export default function HomePage() {
         />
         <QuickCard
           title={t('chessAcademy')}
-          description={t('interactiveLessonsDesc')}
+          description={t('interactiveLessonsHomeDesc')}
           icon={BookOpen}
           href="/learn"
           badge={t('learn')}
