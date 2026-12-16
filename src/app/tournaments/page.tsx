@@ -2,6 +2,20 @@
 
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import {
+  CalendarDays,
+  CalendarPlus,
+  Check,
+  CircleAlert,
+  ListFilter,
+  LoaderCircle,
+  LogIn,
+  Radio,
+  Send,
+  Trophy,
+  UserPlus,
+  X,
+} from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { cn, getErrorMessage } from '@/lib/utils';
 import { supabase } from '@/lib/supabase/client';
@@ -33,6 +47,12 @@ interface TournamentInvitation {
   tournamentName: string;
   inviterUsername: string;
 }
+
+const TOURNAMENT_FILTER_ICONS = {
+  all: ListFilter,
+  live: Radio,
+  upcoming: CalendarDays,
+};
 
 function getDefaultStartDate() {
   const date = new Date(Date.now() + 60 * 60 * 1000);
@@ -388,7 +408,10 @@ export default function TournamentsPage() {
       <div className="mx-auto max-w-7xl">
         <div className="mb-8 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
           <div>
-            <h1 className="text-3xl font-bold md:text-4xl">Tournaments</h1>
+            <h1 className="flex items-center gap-3 text-3xl font-bold md:text-4xl">
+              <Trophy className="h-7 w-7 text-accent-light" aria-hidden="true" />
+              Tournaments
+            </h1>
             <p className="mt-1 text-text-secondary">Browse and register for scheduled tournaments.</p>
           </div>
           <div className="flex gap-2 rounded-lg border border-text-secondary/10 bg-background-secondary p-1">
@@ -398,10 +421,14 @@ export default function TournamentsPage() {
                 onClick={() => setFilter(value)}
                 aria-pressed={filter === value}
                 className={cn(
-                  'rounded-md px-4 py-2 text-sm font-medium capitalize transition-colors',
+                  'inline-flex min-h-10 items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium capitalize transition-colors sm:px-4',
                   filter === value ? 'bg-accent text-white' : 'text-text-secondary hover:text-text-primary'
                 )}
               >
+                {(() => {
+                  const Icon = TOURNAMENT_FILTER_ICONS[value];
+                  return <Icon className="h-4 w-4" aria-hidden="true" />;
+                })()}
                 {value}
               </button>
             ))}
@@ -409,11 +436,17 @@ export default function TournamentsPage() {
         </div>
 
         {error && (
-          <div role="alert" className="mb-5 break-words rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-red-300">
+          <div role="alert" className="mb-5 flex items-start gap-2 break-words rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-red-300">
+            <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>
             {error}
             {!user && !error.toLowerCase().includes('database update') && (
-              <Link href="/auth/login" className="ml-2 underline">Sign in</Link>
+              <Link href="/auth/login" className="ms-2 inline-flex items-center gap-1 underline">
+                <LogIn className="h-4 w-4" aria-hidden="true" />
+                Sign in
+              </Link>
             )}
+            </span>
           </div>
         )}
         {notice && <p role="status" className="mb-5 rounded-lg border border-green-500/30 bg-green-500/10 p-4 text-green-300">{notice}</p>}
@@ -421,7 +454,10 @@ export default function TournamentsPage() {
         {user && (
           <section className="mb-8 rounded-xl border border-accent/20 bg-background-secondary p-5 md:p-6">
             <div className="mb-4">
-              <h2 className="text-xl font-bold">Create a tournament</h2>
+              <h2 className="flex items-center gap-2 text-xl font-bold">
+                <CalendarPlus className="h-5 w-5 text-accent-light" aria-hidden="true" />
+                Create a tournament
+              </h2>
               <p className="mt-1 text-sm text-text-secondary">
                 Schedule an event, choose its format and clock, and publish it for players to join.
               </p>
@@ -530,8 +566,11 @@ export default function TournamentsPage() {
                 <button
                   type="submit"
                   disabled={creating}
-                  className="rounded-lg bg-accent px-5 py-2.5 font-semibold text-white disabled:opacity-50"
+                  className="arena-button-primary"
                 >
+                  {creating
+                    ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    : <CalendarPlus className="h-4 w-4" aria-hidden="true" />}
                   {creating ? 'Publishing…' : 'Publish tournament'}
                 </button>
               </div>
@@ -541,7 +580,10 @@ export default function TournamentsPage() {
 
         {user && invitations.length > 0 && (
           <section className="mb-8 rounded-xl border border-accent/20 bg-background-secondary p-5">
-            <h2 className="mb-3 text-xl font-bold">Tournament invitations</h2>
+            <h2 className="mb-3 flex items-center gap-2 text-xl font-bold">
+              <Send className="h-5 w-5 text-accent-light" aria-hidden="true" />
+              Tournament invitations
+            </h2>
             <ul className="space-y-3">
               {invitations.map((invitation) => (
                 <li key={invitation.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-background-tertiary p-4">
@@ -550,15 +592,19 @@ export default function TournamentsPage() {
                     <button
                       onClick={() => void handleInvitationResponse(invitation, true)}
                       disabled={respondingId === invitation.id}
-                      className="rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                      className="arena-button-primary min-h-11 px-3 py-2 text-xs"
                     >
+                      {respondingId === invitation.id
+                        ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        : <Check className="h-4 w-4" aria-hidden="true" />}
                       Accept
                     </button>
                     <button
                       onClick={() => void handleInvitationResponse(invitation, false)}
                       disabled={respondingId === invitation.id}
-                      className="rounded-lg border border-text-secondary/20 px-3 py-2 text-sm text-text-primary disabled:opacity-50"
+                      className="arena-button-secondary min-h-11 px-3 py-2 text-xs"
                     >
+                      <X className="h-4 w-4" aria-hidden="true" />
                       Decline
                     </button>
                   </div>
@@ -569,7 +615,10 @@ export default function TournamentsPage() {
         )}
 
         {loading ? (
-          <p role="status" className="text-text-secondary">Loading tournaments…</p>
+          <p role="status" className="flex items-center gap-2 text-text-secondary">
+            <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+            Loading tournaments…
+          </p>
         ) : filteredTournaments.length === 0 ? (
           <div className="rounded-xl bg-background-secondary p-8 text-center">
             <p className="text-text-secondary">
@@ -585,7 +634,12 @@ export default function TournamentsPage() {
                 <article key={tournament.id} className="flex flex-col justify-between rounded-xl border border-text-secondary/10 bg-background-secondary p-6">
                   <div>
                     <div className="mb-3 flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-background-tertiary px-3 py-1 text-xs font-semibold uppercase">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-background-tertiary px-3 py-1 text-xs font-semibold uppercase">
+                        {tournament.status === 'live'
+                          ? <Radio className="h-3.5 w-3.5" aria-hidden="true" />
+                          : tournament.status === 'upcoming'
+                            ? <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                            : <Check className="h-3.5 w-3.5" aria-hidden="true" />}
                         {tournament.status}
                       </span>
                       <span className="rounded bg-background-tertiary px-2 py-1 font-mono text-xs text-text-secondary">
@@ -612,8 +666,11 @@ export default function TournamentsPage() {
                     <button
                       onClick={() => void handleJoin(tournament)}
                       disabled={joiningId === tournament.id || closed}
-                      className="w-full rounded-lg bg-accent py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                      className="arena-button-primary w-full py-3"
                     >
+                      {joiningId === tournament.id
+                        ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        : <UserPlus className="h-4 w-4" aria-hidden="true" />}
                       {joiningId === tournament.id ? 'Registering…' : closed ? 'Registration closed' : 'Register'}
                     </button>
                     {user && (tournament.isParticipant || tournament.organizerId === user.id) && (
@@ -633,8 +690,11 @@ export default function TournamentsPage() {
                         <button
                           type="submit"
                           disabled={invitingId === tournament.id || tournament.status === 'completed'}
-                          className="rounded-lg border border-accent/30 px-3 py-2 text-sm font-semibold text-accent disabled:opacity-50"
+                          className="arena-button-secondary min-h-11 px-3 py-2 text-xs"
                         >
+                          {invitingId === tournament.id
+                            ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+                            : <Send className="h-4 w-4 text-accent" aria-hidden="true" />}
                           {invitingId === tournament.id ? 'Sending…' : 'Invite'}
                         </button>
                       </form>

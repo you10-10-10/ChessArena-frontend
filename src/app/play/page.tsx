@@ -17,7 +17,6 @@ import {
 } from '@/lib/chess/botProfiles';
 import { saveBotGame, type BotGameRecord } from '@/lib/chess/botGameHistory';
 import { getCurrentTimeMs, parseTimeControl } from '@/lib/utils';
-import type { StockfishProgress } from '@/lib/chess/stockfishClient';
 import { createGame, GameEngine } from '@/lib/chess/game';
 import { Bot, User, ArrowLeft, RotateCcw, UserPlus, History } from 'lucide-react';
 
@@ -67,13 +66,13 @@ function PlayContent() {
   const initialSeconds = parseTimeControl(initialTimeControl).initial;
   const [clocks, setClocks] = useState<Clocks>({ w: initialSeconds, b: initialSeconds });
   const clocksRef = useRef<Clocks>({ w: initialSeconds, b: initialSeconds });
+  const [clockActive, setClockActive] = useState(false);
+  const clockActiveRef = useRef(false);
   const lastClockTickRef = useRef(0);
   const gameStartedAtRef = useRef(0);
   const gameCompletionRef = useRef(false);
   const [finishedGame, setFinishedGame] = useState<BotGameRecord | null>(null);
   const [timeoutWinner, setTimeoutWinner] = useState<'white_wins' | 'black_wins' | null>(null);
-  const [engineProgress, setEngineProgress] = useState<StockfishProgress | null>(null);
-  const [engineLoaded, setEngineLoaded] = useState(false);
   const [matchStatus, setMatchStatus] = useState<MatchStatus>('idle');
   const [matching, setMatching] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -162,7 +161,9 @@ function PlayContent() {
       result: resultCode === 'draw' ? 'draw' : playerWon ? 'win' : 'loss',
       endReason,
       playedAt: new Date().toISOString(),
-      durationSeconds: Math.max(0, Math.floor((getCurrentTimeMs() - gameStartedAtRef.current) / 1000)),
+      durationSeconds: gameStartedAtRef.current === 0
+        ? 0
+        : Math.max(0, Math.floor((getCurrentTimeMs() - gameStartedAtRef.current) / 1000)),
       pgn: `${sanMoves.map((move, index) => index % 2 === 0 ? `${Math.floor(index / 2) + 1}. ${move}` : move).join(' ')} ${resultCode === 'draw' ? '1/2-1/2' : resultCode === 'white_wins' ? '1-0' : '0-1'}`.trim(),
       uciMoves,
       sanMoves,
@@ -178,7 +179,6 @@ function PlayContent() {
   async function runBotTurn(engine: GameEngine, playerColor: 'w' | 'b', difficulty: BotProfileId) {
     const requestId = ++botRequestRef.current;
     setBotThinking(true);
-    setEngineProgress(null);
     setError(null);
     try {
       const botColor = playerColor === 'w' ? 'b' : 'w';
@@ -191,10 +191,6 @@ function PlayContent() {
           `${item.from}${item.to}${item.promotion ?? ''}`,
         ),
         isCancelled: () => botRequestRef.current !== requestId,
-        onProgress: (progress) => {
-          setEngineProgress(progress);
-          if (progress.phase === 'engine') setEngineLoaded(true);
-        },
       });
       if (botRequestRef.current !== requestId) return;
       if (!move) {
@@ -240,7 +236,17 @@ function PlayContent() {
   }
 
   const handleLocalMove = () => {
-    if (gameEngine) handleGameMove(gameEngine);
+    if (!gameEngine) return;
+
+    if (!clockActiveRef.current) {
+      const startedAt = getCurrentTimeMs();
+      clockActiveRef.current = true;
+      gameStartedAtRef.current = startedAt;
+      lastClockTickRef.current = startedAt;
+      setClockActive(true);
+    }
+
+    handleGameMove(gameEngine);
   };
 
   const startLocalGame = (
@@ -254,12 +260,13 @@ function PlayContent() {
     setBotDifficulty(difficulty);
     setError(null);
     setBotThinking(false);
-    setEngineProgress(null);
     setFinishedGame(null);
     setTimeoutWinner(null);
     gameCompletionRef.current = false;
-    gameStartedAtRef.current = getCurrentTimeMs();
-    lastClockTickRef.current = getCurrentTimeMs();
+    clockActiveRef.current = false;
+    setClockActive(false);
+    gameStartedAtRef.current = 0;
+    lastClockTickRef.current = 0;
     const initialTime = parseTimeControl(timeControl).initial;
     const nextClocks = { w: initialTime, b: initialTime };
     clocksRef.current = nextClocks;
@@ -296,6 +303,7 @@ function PlayContent() {
       effectiveMode !== 'local'
       || localOpponent !== 'bot'
       || !gameEngine
+      || !clockActive
       || finishedGame
       || gameEngine.gameOver
     ) {
@@ -322,7 +330,7 @@ function PlayContent() {
       }
     }, 250);
     return () => window.clearInterval(timer);
-  }, [effectiveMode, finishedGame, gameEngine, localOpponent]);
+  }, [clockActive, effectiveMode, finishedGame, gameEngine, localOpponent]);
 
   const handleJoinMatch = async () => {
     setMatching(true);
@@ -515,15 +523,6 @@ function PlayContent() {
             </div>
 
             <div className="flex items-center gap-3">
-              {botThinking && (
-                <span role="status" className="max-w-64 rounded-lg bg-accent/20 px-3 py-1.5 text-xs font-semibold text-accent">
-                  {engineProgress?.phase === 'download'
-                    ? `${t('botEngineDownloading')} ${engineProgress.totalBytes
-                      ? `${Math.floor((engineProgress.loadedBytes / engineProgress.totalBytes) * 100)}%`
-                      : `${(engineProgress.loadedBytes / 1024 / 1024).toFixed(1)} MB`}`
-                    : engineLoaded ? t('computerThinking') : t('botEngineStarting')}
-                </span>
-              )}
               <button
                 onClick={() => startLocalGame(localOpponent)}
                 className="px-4 py-2 bg-background-tertiary hover:bg-background text-text-primary text-xs font-semibold rounded-xl border border-text-secondary/20 transition-colors flex items-center gap-1.5"

@@ -28,6 +28,12 @@ function invitationRpcError(
   if (error.code === 'PGRST202' || error.code === '42883') {
     return NextResponse.json({ error: INVITATION_MIGRATION_ERROR }, { status: 503 });
   }
+  if (error.code === '55000') {
+    return NextResponse.json(
+      { error: 'Your player profile is missing. Apply sql/fix_matchmaking_and_seed_puzzles.sql to sync existing accounts.' },
+      { status: 503 },
+    );
+  }
   if (error.code === '42501' || normalized.startsWith('only the ')) {
     return NextResponse.json(
       { error: 'You are not authorized to respond to this invitation.' },
@@ -70,7 +76,7 @@ export async function GET() {
   try {
     const supabase = await createServerClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) {
+    if (authError || !user || !user.email_confirmed_at) {
       return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
     }
     userId = user.id;
@@ -124,7 +130,7 @@ export async function POST(request: Request) {
   try {
     const supabase = await createServerClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) {
+    if (authError || !user || !user.email_confirmed_at) {
       return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
     }
     userId = user.id;
@@ -198,7 +204,7 @@ export async function PATCH(request: Request) {
   try {
     const supabase = await createServerClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) {
+    if (authError || !user || !user.email_confirmed_at) {
       return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
     }
     userId = user.id;

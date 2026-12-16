@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Chessboard } from 'react-chessboard';
 import { GameEngine } from '@/lib/chess/game';
+import { useI18n } from '@/lib/i18n/context';
 import { formatTime } from '@/lib/utils';
-import { RotateCcw, Undo2, ArrowLeftRight, Flag, MessageSquare } from 'lucide-react';
+import { ArrowLeftRight, CircleAlert, RotateCcw, Undo2 } from 'lucide-react';
 
 interface ChessBoardProps {
   engine: GameEngine;
@@ -19,6 +20,7 @@ interface ChessBoardProps {
   undoPlies?: number;
   isInputEnabled?: boolean;
   isHotSeat?: boolean;
+  showPlayerInfo?: boolean;
   onPositionChange?: () => void;
   whiteName?: string;
   blackName?: string;
@@ -39,12 +41,14 @@ export default function ChessBoard({
   undoPlies = 1,
   isInputEnabled = true,
   isHotSeat = false,
+  showPlayerInfo = true,
   onPositionChange,
   whiteName = 'White Player',
   blackName = 'Black Player',
   whiteRating = 200,
   blackRating = 200,
 }: ChessBoardProps) {
+  const { t } = useI18n();
   const [orientation, setOrientation] = useState<'white' | 'black'>(initialOrientation);
   const [lastMove, setLastMove] = useState<string | null>(null);
   const [selectedSquare, setSelectedSquare] = useState<string | null>(null);
@@ -58,7 +62,7 @@ export default function ChessBoard({
   const canPlayTurn = isInputEnabled && !gameOver
     && (isHotSeat || engine.turn === (isWhitePlayer ? 'w' : 'b'));
   const legalDestinations = selectedSquare ? engine.getLegalDestinations(selectedSquare) : [];
-  const moveHistory = engine.moveHistory;
+  const moveHistory = useMemo(() => engine.moveHistory, [engine, fen]);
 
   useEffect(() => {
     const previousMove = engine.moveHistory.at(-1);
@@ -166,94 +170,126 @@ export default function ChessBoard({
   const bottomPlayerName = orientation === 'white' ? whiteName : blackName;
   const bottomPlayerRating = orientation === 'white' ? whiteRating : blackRating;
   const bottomPlayerTime = orientation === 'white' ? whiteTime : blackTime;
+  const topIsToMove = !gameOver && engine.turn === (orientation === 'white' ? 'b' : 'w');
+  const bottomIsToMove = !gameOver && engine.turn === (orientation === 'white' ? 'w' : 'b');
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start w-full max-w-6xl mx-auto">
+    <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] xl:gap-6">
       {/* Main Chessboard Column */}
-      <div className="lg:col-span-2 flex flex-col items-center bg-background-secondary p-6 rounded-2xl border border-text-secondary/15 shadow-card">
-
-        {/* Opponent Info Header */}
-        <div className="w-full flex items-center justify-between mb-3 bg-background-tertiary px-4 py-2.5 rounded-xl border border-text-secondary/10">
-          <div className="flex items-center space-x-3">
-            <div className="w-9 h-9 rounded-full bg-accent/20 text-accent font-bold flex items-center justify-center text-sm">
-              {topPlayerName.charAt(0).toUpperCase()}
+      <section className="flex min-w-0 flex-col items-center rounded-3xl border border-text-secondary/15 bg-gradient-to-br from-background-secondary via-background-secondary to-background-tertiary/70 p-3 shadow-2xl sm:p-5">
+        <div className="mb-3 flex w-full items-center justify-between gap-3 px-1">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-accent-light">
+              {t('boardMoveCount')}
+            </p>
+            <p className="mt-0.5 truncate text-xs tabular-nums text-text-secondary">
+              {moveHistory.length.toLocaleString()}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2 rounded-full border border-text-secondary/10 bg-background/70 px-3 py-1.5 text-xs font-medium text-text-secondary">
+            <span className={`h-2 w-2 rounded-full ${gameOver ? 'bg-text-muted' : 'bg-accent shadow-[0_0_10px_rgba(165,209,134,0.65)]'}`} />
+            {gameOver
+              ? result === 'white_wins'
+                ? t('boardWhiteWins')
+                : result === 'black_wins'
+                  ? t('boardBlackWins')
+                  : t('boardDraw')
+              : `${t('boardToMove')}: ${engine.turn === 'w' ? t('white') : t('black')}`}
+          </div>
+        </div>
+        {showPlayerInfo && (
+          <div className={`mb-2 flex min-h-16 w-full items-center justify-between rounded-xl border px-3 py-2.5 transition-colors sm:px-4 ${topIsToMove ? 'border-accent/45 bg-accent/10 shadow-[0_0_24px_rgba(165,209,134,0.08)]' : 'border-text-secondary/10 bg-background-tertiary/75'}`}>
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-background-secondary text-sm font-bold text-text-primary ring-1 ring-inset ring-text-secondary/10">
+                {topPlayerName.charAt(0).toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-text-primary">{topPlayerName}</p>
+                <p className="text-xs text-text-secondary">{t('boardRating')}: {topPlayerRating}</p>
+              </div>
             </div>
-            <div>
-              <p className="font-semibold text-sm text-text-primary">{topPlayerName}</p>
-              <p className="text-xs text-text-secondary">Rating: {topPlayerRating}</p>
+            <div className="flex shrink-0 items-center gap-2">
+              {topIsToMove && <span className="hidden text-[10px] font-bold uppercase tracking-wide text-accent-light sm:inline">{t('boardToMove')}</span>}
+              {topPlayerTime !== undefined && (
+              <div className={`rounded-lg border px-3 py-1 font-mono text-lg font-bold tabular-nums ${topIsToMove ? 'border-accent/30 bg-accent/10 text-accent-light' : 'border-text-secondary/15 bg-background text-text-primary'}`}>
+                {formatTime(topPlayerTime)}
+              </div>
+              )}
             </div>
           </div>
-          {topPlayerTime !== undefined && (
-            <div className="bg-background px-3 py-1 rounded-lg border border-text-secondary/20 font-mono font-bold text-lg text-text-primary">
-              {formatTime(topPlayerTime)}
-            </div>
-          )}
-        </div>
+        )}
 
         {/* Proportional Chessboard Container */}
-        <div className="w-full max-w-[500px] aspect-square relative shadow-2xl rounded-xl overflow-hidden border-2 border-text-secondary/20">
-          <Chessboard
-            options={{
-              position: fen,
-              boardOrientation: orientation,
-              squareStyles,
-              allowDragging: canPlayTurn && !promotionMove,
-              canDragPiece: ({ square }) => {
-                const piece = square ? engine.getPieceAt(square) : null;
-                return canPlayTurn && Boolean(piece)
-                  && (isHotSeat || piece?.color === (isWhitePlayer ? 'w' : 'b'));
-              },
-              onPieceDrop,
-              onSquareClick: handleSquareClick,
-              showNotation: true,
-              allowDrawingArrows: true,
-              boardStyle: {
-                width: '100%',
-                height: '100%',
-                position: 'absolute',
-                inset: 0,
-                borderRadius: '8px',
-              },
-            }}
-          />
+        <div className="w-full rounded-2xl bg-gradient-to-br from-accent/70 via-text-secondary/20 to-accent/30 p-1 shadow-[0_20px_60px_rgba(0,0,0,0.36)]">
+          <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-background shadow-inner">
+            <Chessboard
+              options={{
+                position: fen,
+                boardOrientation: orientation,
+                squareStyles,
+                allowDragging: canPlayTurn && !promotionMove,
+                canDragPiece: ({ square }) => {
+                  const piece = square ? engine.getPieceAt(square) : null;
+                  return canPlayTurn && Boolean(piece)
+                    && (isHotSeat || piece?.color === (isWhitePlayer ? 'w' : 'b'));
+                },
+                onPieceDrop,
+                onSquareClick: handleSquareClick,
+                showNotation: true,
+                allowDrawingArrows: true,
+                boardStyle: {
+                  width: '100%',
+                  height: '100%',
+                  position: 'absolute',
+                  inset: 0,
+                  borderRadius: '8px',
+                },
+              }}
+            />
+          </div>
         </div>
 
-        {/* Player Info Footer */}
-        <div className="w-full flex items-center justify-between mt-3 bg-background-tertiary px-4 py-2.5 rounded-xl border border-text-secondary/10">
-          <div className="flex items-center space-x-3">
-            <div className="w-9 h-9 rounded-full bg-accent text-white font-bold flex items-center justify-center text-sm shadow-md shadow-accent/30">
-              {bottomPlayerName.charAt(0).toUpperCase()}
+        {showPlayerInfo && (
+          <div className={`mt-2 flex min-h-16 w-full items-center justify-between rounded-xl border px-3 py-2.5 transition-colors sm:px-4 ${bottomIsToMove ? 'border-accent/45 bg-accent/10 shadow-[0_0_24px_rgba(165,209,134,0.08)]' : 'border-text-secondary/10 bg-background-tertiary/75'}`}>
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-sm font-bold text-[#0B1210] shadow-md shadow-accent/20">
+                {bottomPlayerName.charAt(0).toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-text-primary">{bottomPlayerName}</p>
+                <p className="text-xs text-text-secondary">{t('boardRating')}: {bottomPlayerRating}</p>
+              </div>
             </div>
-            <div>
-              <p className="font-semibold text-sm text-text-primary">{bottomPlayerName}</p>
-              <p className="text-xs text-text-secondary">Rating: {bottomPlayerRating}</p>
+            <div className="flex shrink-0 items-center gap-2">
+              {bottomIsToMove && <span className="hidden text-[10px] font-bold uppercase tracking-wide text-accent-light sm:inline">{t('boardToMove')}</span>}
+              {bottomPlayerTime !== undefined && (
+              <div className={`rounded-lg border px-3 py-1 font-mono text-lg font-bold tabular-nums ${bottomIsToMove ? 'border-accent/30 bg-accent/10 text-accent-light' : 'border-text-secondary/15 bg-background text-text-primary'}`}>
+                {formatTime(bottomPlayerTime)}
+              </div>
+              )}
             </div>
           </div>
-          {bottomPlayerTime !== undefined && (
-            <div className="bg-background px-3 py-1 rounded-lg border border-text-secondary/20 font-mono font-bold text-lg text-text-primary">
-              {formatTime(bottomPlayerTime)}
-            </div>
-          )}
-        </div>
+        )}
 
         {/* Check & Game Over Alerts */}
         {check && !gameOver && (
-          <div className="mt-3 w-full p-2.5 bg-red-500/20 border border-red-500/40 rounded-xl text-red-300 text-center text-sm font-semibold animate-pulse">
-            ⚠ Check!
+          <div className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-red-500/40 bg-red-500/20 p-2.5 text-center text-sm font-semibold text-red-300">
+            <CircleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {t('boardCheck')}
           </div>
         )}
 
         {gameOver && (
           <div className="mt-3 w-full p-4 bg-accent/20 border border-accent/50 rounded-xl text-center">
             <h3 className="text-xl font-bold text-accent mb-2">
-              {result === 'white_wins' ? 'White Wins!' :
-               result === 'black_wins' ? 'Black Wins!' : 'Draw Game'}
+              {result === 'white_wins' ? t('boardWhiteWins') :
+               result === 'black_wins' ? t('boardBlackWins') : t('boardDraw')}
             </h3>
             <button
               onClick={handleReset}
               className="px-6 py-2.5 bg-accent hover:bg-accent-hover text-white font-semibold rounded-xl transition-colors shadow-md shadow-accent/20"
             >
-              New Game
+              {t('newGame')}
             </button>
           </div>
         )}
@@ -262,17 +298,17 @@ export default function ChessBoard({
         {promotionMove && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-labelledby="promotion-title">
             <div className="w-full max-w-sm rounded-2xl bg-background-secondary p-6 text-text-primary shadow-2xl border border-text-secondary/20">
-              <h2 id="promotion-title" className="text-lg font-bold">Promote Pawn</h2>
-              <p className="mt-1 text-sm text-text-secondary">Choose a piece for your pawn.</p>
+              <h2 id="promotion-title" className="text-lg font-bold">{t('boardPromotePawn')}</h2>
+              <p className="mt-1 text-sm text-text-secondary">{t('boardChoosePromotion')}</p>
               <div className="mt-4 grid grid-cols-4 gap-2">
                 {(['q', 'r', 'b', 'n'] as const).map((piece) => (
                   <button
                     key={piece}
-                    aria-label={`Promote to ${
-                      piece === 'q' ? 'queen' :
-                      piece === 'r' ? 'rook' :
-                      piece === 'b' ? 'bishop' : 'knight'
-                    }`}
+                    aria-label={t(
+                      piece === 'q' ? 'boardPromoteQueen' :
+                      piece === 'r' ? 'boardPromoteRook' :
+                      piece === 'b' ? 'boardPromoteBishop' : 'boardPromoteKnight',
+                    )}
                     onClick={() => completeMove(promotionMove.from, promotionMove.to, piece)}
                     className="rounded-xl border border-text-secondary/20 py-3 text-center font-bold uppercase hover:bg-background-tertiary hover:border-accent transition-colors"
                   >
@@ -281,23 +317,23 @@ export default function ChessBoard({
                 ))}
               </div>
               <button onClick={() => setPromotionMove(null)} className="mt-4 w-full rounded-xl px-3 py-2 text-sm text-text-secondary hover:bg-background-tertiary">
-                Cancel
+                {t('boardCancel')}
               </button>
             </div>
           </div>
         )}
-      </div>
+      </section>
 
       {/* Right Sidebar: Move History & Controls */}
-      <div className="bg-background-secondary rounded-2xl p-6 border border-text-secondary/15 flex flex-col justify-between h-full min-h-[520px] shadow-card">
+      <aside className="flex min-h-[300px] flex-col justify-between rounded-2xl border border-text-secondary/15 bg-background-secondary p-4 shadow-card sm:p-5 lg:sticky lg:top-20 lg:min-h-[520px]">
         <div>
           <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
-            <span>Move History</span>
+            <span>{t('boardMoveHistory')}</span>
           </h2>
           {moveHistory.length === 0 ? (
-            <p className="text-sm text-text-secondary italic">No moves played yet.</p>
+            <p className="text-sm text-text-secondary italic">{t('boardNoMoves')}</p>
           ) : (
-            <ol className="grid grid-cols-2 gap-x-4 gap-y-2 overflow-y-auto max-h-[320px] font-mono text-sm pr-1">
+            <ol className="grid max-h-[min(45vh,24rem)] grid-cols-2 gap-x-3 gap-y-2 overflow-y-auto pe-1 font-mono text-sm">
               {moveHistory.map((move, index) => (
                 <li key={`${move.index}-${move.move}`} className="flex items-center gap-2 bg-background-tertiary px-3 py-1.5 rounded-lg border border-text-secondary/10">
                   <span className="text-text-secondary text-xs">{index % 2 === 0 ? `${Math.floor(index / 2) + 1}.` : ''}</span>
@@ -315,32 +351,34 @@ export default function ChessBoard({
               <button
                 onClick={handleUndo}
                 disabled={moveHistory.length === 0}
-                aria-label="Undo move"
+                aria-label={t('boardUndo')}
                 className="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-background-tertiary hover:bg-background text-text-primary text-xs font-semibold rounded-xl border border-text-secondary/20 transition-colors disabled:opacity-50"
               >
                 <Undo2 className="w-4 h-4 text-accent" />
-                <span>Undo</span>
+                <span>{t('boardUndo')}</span>
               </button>
             )}
             <button
               onClick={() => setOrientation(o => o === 'white' ? 'black' : 'white')}
+              aria-label={t('boardFlip')}
               className="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-background-tertiary hover:bg-background text-text-primary text-xs font-semibold rounded-xl border border-text-secondary/20 transition-colors"
             >
               <ArrowLeftRight className="w-4 h-4 text-accent" />
-              <span>Flip</span>
+              <span>{t('boardFlip')}</span>
             </button>
           </div>
           {allowReset && (
             <button
               onClick={handleReset}
+              aria-label={t('boardReset')}
               className="w-full flex items-center justify-center gap-2 py-2.5 bg-background-tertiary hover:bg-background text-text-primary text-xs font-semibold rounded-xl border border-text-secondary/20 transition-colors"
             >
               <RotateCcw className="w-4 h-4 text-accent" />
-              <span>Reset Board</span>
+              <span>{t('boardReset')}</span>
             </button>
           )}
         </div>
-      </div>
+      </aside>
     </div>
   );
 }

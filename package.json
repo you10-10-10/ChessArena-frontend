@@ -10,7 +10,14 @@
     "start": "next start",
     "lint": "eslint src",
     "test": "jest --runInBand",
-    "db:migrate": "node scripts/migrate.js",
+    "puzzles:curate": "node scripts/puzzle-pipeline.mjs curate",
+    "puzzles:validate": "node scripts/puzzle-pipeline.mjs validate",
+    "review:benchmark": "node scripts/benchmark-game-review.mjs",
+    "db:hash-staging-ca": "node scripts/hash-staging-ca.js",
+    "db:preflight:staging": "node scripts/migrate-staging.js --preflight",
+    "db:check:staging": "node scripts/check-staging-identity.js",
+    "db:migrate:staging": "node scripts/migrate-staging.js --apply",
+    "db:migrate": "node scripts/migrate-staging.js --apply",
     "socket": "node server/socket.js"
   },
   "dependencies": {

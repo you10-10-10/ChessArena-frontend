@@ -2,6 +2,19 @@
 
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import {
+  Check,
+  LoaderCircle,
+  MessageCircle,
+  MessagesSquare,
+  Search,
+  Send,
+  Smile,
+  Target,
+  UserPlus,
+  UsersRound,
+  X,
+} from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase/client';
 import { getErrorMessage } from '@/lib/utils';
@@ -265,7 +278,10 @@ export default function SocialPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 text-text-primary">
       <header className="mb-8">
-        <h1 className="text-3xl font-bold md:text-4xl">Community</h1>
+        <h1 className="flex items-center gap-3 text-3xl font-bold md:text-4xl">
+          <MessagesSquare className="h-7 w-7 text-accent-light" aria-hidden="true" />
+          Community
+        </h1>
         <p className="mt-1 text-text-secondary">Find players and manage friend requests.</p>
       </header>
 
@@ -277,18 +293,30 @@ export default function SocialPage() {
       )}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/20 bg-background-secondary p-5">
         <div>
-          <h2 className="font-semibold">Find your chess club</h2>
+          <h2 className="flex items-center gap-2 font-semibold">
+            <UsersRound className="h-4 w-4 text-accent-light" aria-hidden="true" />
+            Find your chess club
+          </h2>
           <p className="mt-1 text-sm text-text-secondary">Join a community, meet local players, and organize club events.</p>
         </div>
-        <Link href="/clubs" className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white">Explore clubs</Link>
+        <Link href="/clubs" className="arena-button-primary">
+          <UsersRound className="h-4 w-4" aria-hidden="true" />
+          Explore clubs
+        </Link>
       </div>
       {error && <div role="alert" className="mb-5 rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-red-300">{error}</div>}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section className="rounded-xl border border-text-secondary/10 bg-background-secondary p-6">
-          <h2 className="mb-4 text-xl font-bold">Friends and requests</h2>
+          <h2 className="mb-4 flex items-center gap-2 text-xl font-bold">
+            <UsersRound className="h-5 w-5 text-accent-light" aria-hidden="true" />
+            Friends and requests
+          </h2>
           {loading ? (
-            <p role="status" className="text-sm text-text-secondary">Loading relationships…</p>
+            <p role="status" className="flex items-center gap-2 text-sm text-text-secondary">
+              <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+              Loading relationships…
+            </p>
           ) : friends.length === 0 ? (
             <p className="text-sm text-text-secondary">No accepted friends or pending requests.</p>
           ) : (
@@ -300,6 +328,7 @@ export default function SocialPage() {
                       {friend.username}
                     </Link>
                     <p className="text-xs text-text-secondary">
+                      <Target className="me-1 inline h-3.5 w-3.5" aria-hidden="true" />
                       Rating {friend.rating} · {friend.relationshipStatus === 'accepted' ? 'Friend' : friend.canAccept ? 'Incoming request' : 'Request sent'}
                     </p>
                   </div>
@@ -307,8 +336,11 @@ export default function SocialPage() {
                     <button
                       onClick={() => void handleAccept(friend)}
                       disabled={actionId === friend.relationshipId}
-                      className="rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                      className="arena-button-primary min-h-11 px-3 py-2 text-xs"
                     >
+                      {actionId === friend.relationshipId
+                        ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        : <Check className="h-4 w-4" aria-hidden="true" />}
                       {actionId === friend.relationshipId ? 'Accepting…' : 'Accept'}
                     </button>
                   )}
@@ -320,8 +352,9 @@ export default function SocialPage() {
                         setChatError(null);
                       }}
                       aria-pressed={selectedFriendId === friend.id}
-                      className="rounded-lg border border-accent/30 px-3 py-2 text-sm text-accent"
+                      className="arena-button-secondary min-h-11 px-3 py-2 text-xs"
                     >
+                      <MessageCircle className="h-4 w-4 text-accent" aria-hidden="true" />
                       {selectedFriendId === friend.id ? 'Chat open' : 'Message'}
                     </button>
                   )}
@@ -332,23 +365,32 @@ export default function SocialPage() {
         </section>
 
         <section className="rounded-xl border border-text-secondary/10 bg-background-secondary p-6">
-          <h2 className="mb-4 text-xl font-bold">Find players</h2>
+          <h2 className="mb-4 flex items-center gap-2 text-xl font-bold">
+            <Search className="h-5 w-5 text-accent-light" aria-hidden="true" />
+            Find players
+          </h2>
           <form onSubmit={(event) => void handleSearch(event)} className="flex gap-2">
-            <input
-              type="search"
-              aria-label="Search usernames"
-              placeholder="Search username"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              minLength={3}
-              maxLength={20}
-              className="min-w-0 flex-1 rounded-lg border border-text-secondary/20 bg-background-tertiary px-4 py-2.5 text-text-primary"
-            />
+            <div className="relative min-w-0 flex-1">
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" aria-hidden="true" />
+              <input
+                type="search"
+                aria-label="Search usernames"
+                placeholder="Search username"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                minLength={3}
+                maxLength={20}
+                className="arena-field min-w-0 py-2.5 ps-10"
+              />
+            </div>
             <button
               type="submit"
               disabled={searching || !user}
-              className="rounded-lg bg-accent px-4 py-2.5 font-semibold text-white disabled:opacity-50"
+              className="arena-button-primary px-3 sm:px-4"
             >
+              {searching
+                ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+                : <Search className="h-4 w-4" aria-hidden="true" />}
               {searching ? 'Searching…' : 'Search'}
             </button>
           </form>
@@ -364,8 +406,11 @@ export default function SocialPage() {
                   <button
                     onClick={() => void handleAddFriend(player)}
                     disabled={actionId === player.id}
-                    className="rounded-lg border border-accent/30 px-3 py-2 text-sm text-accent disabled:opacity-50"
+                    className="arena-button-secondary min-h-11 px-3 py-2 text-xs"
                   >
+                    {actionId === player.id
+                      ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      : <UserPlus className="h-4 w-4 text-accent" aria-hidden="true" />}
                     {actionId === player.id ? 'Sending…' : 'Add friend'}
                   </button>
                 </li>
@@ -382,14 +427,18 @@ export default function SocialPage() {
         <section className="mt-6 rounded-xl border border-text-secondary/10 bg-background-secondary p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-bold">Chat with {selectedFriend.username}</h2>
+              <h2 className="flex items-center gap-2 text-xl font-bold">
+                <MessageCircle className="h-5 w-5 text-accent-light" aria-hidden="true" />
+                Chat with {selectedFriend.username}
+              </h2>
               <p className="mt-1 text-xs text-text-secondary">Private messages refresh automatically every 5 seconds.</p>
             </div>
             <button
               type="button"
               onClick={() => setSelectedFriendId(null)}
-              className="rounded-lg border border-text-secondary/20 px-3 py-2 text-sm"
+              className="arena-button-secondary min-h-11 px-3 py-2 text-xs"
             >
+              <X className="h-4 w-4" aria-hidden="true" />
               Close chat
             </button>
           </div>
@@ -439,8 +488,9 @@ export default function SocialPage() {
                   aria-label="Toggle emoji picker"
                   aria-expanded={showEmojiPicker}
                   onClick={() => setShowEmojiPicker((current) => !current)}
-                  className="rounded-lg border border-text-secondary/20 px-3 py-2 text-sm"
+                  className="arena-button-secondary min-h-11 px-3 py-2 text-xs"
                 >
+                  <Smile className="me-1.5 inline h-4 w-4" aria-hidden="true" />
                   {showEmojiPicker ? 'Hide emojis' : 'Add emoji'}
                 </button>
                 <span className="text-xs text-text-secondary">{messageDraft.length}/2000</span>
@@ -448,8 +498,11 @@ export default function SocialPage() {
               <button
                 type="submit"
                 disabled={sendingMessage || !messageDraft.trim()}
-                className="rounded-lg bg-accent px-5 py-2.5 font-semibold text-white disabled:opacity-50"
+                className="arena-button-primary"
               >
+                {sendingMessage
+                  ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  : <Send className="h-4 w-4" aria-hidden="true" />}
                 {sendingMessage ? 'Sending…' : 'Send message'}
               </button>
             </div>

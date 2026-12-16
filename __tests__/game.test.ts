@@ -18,6 +18,24 @@ describe('GameEngine', () => {
       expect(game.moveHistory[0].fen).toContain('N6k');
     });
 
+    it('caches move snapshots and invalidates them after moves and undo', () => {
+      const game = createGame();
+      expect(game.moveHistory).toEqual([]);
+
+      game.moveFromSquares('e2', 'e4');
+      const afterFirstMove = game.moveHistory;
+      expect(afterFirstMove).toHaveLength(1);
+      expect(afterFirstMove[0].fen).toContain(' b ');
+      afterFirstMove[0].move = 'corrupted';
+      expect(game.moveHistory[0].move).toBe('e4');
+
+      game.moveFromSquares('e7', 'e5');
+      expect(game.moveHistory[1].fen).toContain(' w ');
+      expect(game.undo()?.move).toBe('e5');
+      expect(game.moveHistory).toHaveLength(1);
+      expect(game.moveHistory[0].fen).toBe(afterFirstMove[0].fen);
+    });
+
     it('does not move out of turn or after the game is over', () => {
       expect(chooseBotMove(createGame().fen, 'b', 'easy')).toBeNull();
       expect(chooseBotMove('7k/6Q1/6K1/8/8/8/8/8 b - - 0 1', 'b', 'easy')).toBeNull();

@@ -6,7 +6,7 @@ import { Language, getTranslation } from '@/lib/i18n/translations';
 interface I18nContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
-  t: (key: any) => string;
+  t: (key: string) => string;
 }
 
 const I18nContext = createContext<I18nContextType | undefined>(undefined);
@@ -30,7 +30,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = lang;
   };
 
-  const t = (key: any) => getTranslation(language, key);
+  const t = (key: string) => getTranslation(language, key);
 
   return (
     <I18nContext.Provider value={{ language, setLanguage, t }}>

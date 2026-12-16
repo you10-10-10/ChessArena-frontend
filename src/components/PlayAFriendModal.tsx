@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
+import { useI18n } from '@/lib/i18n/context';
 import { supabase } from '@/lib/supabase/client';
 import { Search, UserPlus, Clock, X, Check, AlertCircle, Sparkles, Copy, Link2 } from 'lucide-react';
 
@@ -32,8 +33,31 @@ interface GameInvitation {
 
 const TIME_CONTROLS = ['1+0', '3+0', '3+2', '5+0', '10+0', '10+5', '15+10'];
 
+function getInvitationExpiry(expiresAt: string, now: number) {
+  const expiryTime = Date.parse(expiresAt);
+  if (!Number.isFinite(expiryTime)) return null;
+
+  const remainingSeconds = Math.ceil((expiryTime - now) / 1000);
+  if (remainingSeconds <= 0) return { expired: true, countdown: null };
+
+  const minutes = Math.floor(remainingSeconds / 60);
+  const seconds = String(remainingSeconds % 60).padStart(2, '0');
+  return { expired: false, countdown: `${minutes}:${seconds}` };
+}
+
+function formatInvitationDate(value: string, language: string) {
+  const timestamp = Date.parse(value);
+  if (!Number.isFinite(timestamp)) return null;
+
+  return new Intl.DateTimeFormat(language, {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  }).format(timestamp);
+}
+
 export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { user } = useAuth();
+  const { language, t } = useI18n();
   const router = useRouter();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -48,33 +72,52 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
   const [sentInvitations, setSentInvitations] = useState<GameInvitation[]>([]);
   const [receivedInvitations, setReceivedInvitations] = useState<GameInvitation[]>([]);
   const [loadingInvites, setLoadingInvites] = useState(false);
+  const [invitationLoadError, setInvitationLoadError] = useState<string | null>(null);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [challengeUrl, setChallengeUrl] = useState<string | null>(null);
   const [challengeRecipient, setChallengeRecipient] = useState('');
+  const [now, setNow] = useState(() => Date.now());
 
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const invitationRequestRef = useRef(0);
+  const hasLoadedInvitationsRef = useRef(false);
 
   const fetchInvitations = useCallback(async () => {
     if (!user) return;
     const requestId = ++invitationRequestRef.current;
+    if (!hasLoadedInvitationsRef.current) setLoadingInvites(true);
+
     try {
       const response = await fetch('/api/invitations', { cache: 'no-store' });
       const payload = await response.json();
-      if (requestId === invitationRequestRef.current && response.ok) {
-        setSentInvitations(payload.sent || []);
-        setReceivedInvitations(payload.received || []);
-      } else if (!response.ok) {
-        console.error('Failed to load invitations:', payload.error || response.status);
+      if (!response.ok) {
+        throw new Error(payload.error || `Invitation request failed (${response.status}).`);
+      }
+
+      if (!Array.isArray(payload.sent) || !Array.isArray(payload.received)) {
+        throw new Error('Invitation service returned an invalid response.');
+      }
+
+      if (requestId === invitationRequestRef.current) {
+        setSentInvitations(payload.sent);
+        setReceivedInvitations(payload.received);
+        setInvitationLoadError(null);
       }
     } catch (err) {
       if (requestId === invitationRequestRef.current) {
         console.error('Failed to load invitations:', err);
+        setInvitationLoadError(t('invitationLoadFailed'));
+      }
+    } finally {
+      if (requestId === invitationRequestRef.current) {
+        hasLoadedInvitationsRef.current = true;
+        setLoadingInvites(false);
       }
     }
-  }, [user]);
+  }, [t, user]);
 
   useEffect(() => {
     if (!isOpen || !user) return;
@@ -111,10 +154,20 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
     };
   }, [fetchInvitations, isOpen, user]);
 
+  const hasPendingInvitations = receivedInvitations.some((invitation) => invitation.status === 'pending')
+    || sentInvitations.some((invitation) => invitation.status === 'pending');
+
+  useEffect(() => {
+    if (!isOpen || !hasPendingInvitations) return;
+    const interval = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(interval);
+  }, [hasPendingInvitations, isOpen]);
+
   useEffect(() => {
     if (!searchQuery || searchQuery.trim().length < 2) {
       setSearchResults([]);
       setSearching(false);
+      setSearchError(null);
       return;
     }
 
@@ -122,6 +175,8 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
 
     const controller = new AbortController();
     setSearching(true);
+    setSearchError(null);
+    setSearchResults([]);
     searchTimerRef.current = setTimeout(async () => {
       try {
         const response = await fetch(
@@ -129,13 +184,19 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
           { signal: controller.signal },
         );
         const payload = await response.json();
-        if (!controller.signal.aborted && response.ok) {
-          setSearchResults(payload.players || []);
-        } else if (!controller.signal.aborted) {
-          setSearchResults([]);
+        if (!response.ok) {
+          throw new Error(payload.error || `Player search failed (${response.status}).`);
         }
-      } catch {
-        if (!controller.signal.aborted) setSearchResults([]);
+        if (!Array.isArray(payload.players)) {
+          throw new Error('Player search returned an invalid response.');
+        }
+        if (!controller.signal.aborted) setSearchResults(payload.players);
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          console.error('Player search failed:', err);
+          setSearchResults([]);
+          setSearchError(t('playerSearchFailed'));
+        }
       } finally {
         if (!controller.signal.aborted) setSearching(false);
       }
@@ -145,7 +206,7 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
       if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
       controller.abort();
     };
-  }, [searchQuery]);
+  }, [searchQuery, t]);
 
   const handleSendInvite = async (player: PlayerProfile) => {
     setSubmitting(true);
@@ -235,7 +296,10 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
       if (!response.ok) {
         throw new Error(payload.error || 'Failed to process invitation action.');
       }
-      if (action === 'accept' && payload.gameId) {
+      if (action === 'accept') {
+        if (typeof payload.gameId !== 'string' || !payload.gameId.trim()) {
+          throw new Error('Invitation was accepted, but no game link was returned. Refresh your invitations and try again.');
+        }
         onClose();
         router.push(`/game/${encodeURIComponent(payload.gameId)}`);
         return;
@@ -287,6 +351,31 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
           </div>
         )}
 
+        {loadingInvites && (
+          <p className="mb-4 text-center text-sm text-text-secondary" role="status">
+            {t('loadingInvitations')}
+          </p>
+        )}
+
+        {invitationLoadError && (
+          <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300" role="alert">
+            <span className="flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              {invitationLoadError}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setLoadingInvites(true);
+                void fetchInvitations();
+              }}
+              className="shrink-0 rounded-lg border border-red-300/30 px-3 py-1.5 text-xs font-semibold hover:bg-red-500/15"
+            >
+              {t('retry')}
+            </button>
+          </div>
+        )}
+
         {/* Received Pending Invitations Alert */}
         {receivedInvitations.length > 0 && (
           <div className="mb-6 p-4 rounded-2xl bg-accent/15 border border-accent/40 space-y-3">
@@ -294,37 +383,53 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
               <Sparkles className="w-4 h-4" />
               Incoming Game Invitations ({receivedInvitations.length})
             </h3>
-            {receivedInvitations.map((inv) => (
-              <div key={inv.id} className="flex items-center justify-between bg-background p-3 rounded-xl border border-text-secondary/10">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-accent text-white font-bold flex items-center justify-center text-sm shadow-md">
-                    {inv.sender?.username?.charAt(0).toUpperCase() || 'P'}
+            {receivedInvitations.map((inv) => {
+              const expiry = getInvitationExpiry(inv.expires_at, now);
+              const createdAt = formatInvitationDate(inv.created_at, language);
+              return (
+                <div key={inv.id} className="flex items-center justify-between gap-3 bg-background p-3 rounded-xl border border-text-secondary/10">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="w-9 h-9 shrink-0 rounded-full bg-accent text-white font-bold flex items-center justify-center text-sm shadow-md">
+                      {inv.sender?.username?.charAt(0).toUpperCase() || 'P'}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-sm">@{inv.sender?.username || 'Player'}</p>
+                      <p className="text-xs text-text-secondary">
+                        {inv.time_control} · {t('boardRating')}: {inv.sender?.rating || 1200}
+                      </p>
+                      {createdAt && (
+                        <p className="text-xs text-text-secondary">
+                          {t('invitationCreatedAt')}: {createdAt}
+                        </p>
+                      )}
+                      {expiry && (
+                        <p className={`text-xs ${expiry.expired ? 'text-red-300' : 'text-accent'}`}>
+                          {expiry.expired
+                            ? t('invitationExpired')
+                            : `${t('invitationExpiresIn')} ${expiry.countdown}`}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-semibold text-sm">@{inv.sender?.username || 'Player'}</p>
-                    <p className="text-xs text-text-secondary">
-                      {inv.time_control} · Rating: {inv.sender?.rating || 1200}
-                    </p>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      onClick={() => void handleRespond(inv.id, 'accept')}
+                      disabled={submitting || Boolean(expiry?.expired)}
+                      className="px-4 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-bold rounded-lg shadow-md transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Accept
+                    </button>
+                    <button
+                      onClick={() => void handleRespond(inv.id, 'decline')}
+                      disabled={submitting || Boolean(expiry?.expired)}
+                      className="px-3 py-2 bg-background-tertiary hover:bg-background text-text-secondary hover:text-text-primary text-xs font-semibold rounded-lg border border-text-secondary/20 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Decline
+                    </button>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => void handleRespond(inv.id, 'accept')}
-                    disabled={submitting}
-                    className="px-4 py-2 bg-accent hover:bg-accent-hover text-white text-xs font-bold rounded-lg shadow-md transition-colors"
-                  >
-                    Accept
-                  </button>
-                  <button
-                    onClick={() => void handleRespond(inv.id, 'decline')}
-                    disabled={submitting}
-                    className="px-3 py-2 bg-background-tertiary hover:bg-background text-text-secondary hover:text-text-primary text-xs font-semibold rounded-lg border border-text-secondary/20 transition-colors"
-                  >
-                    Decline
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
@@ -421,13 +526,20 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
               <p className="text-xs text-text-secondary text-center py-2">Searching database…</p>
             )}
 
+            {searchError && (
+              <p className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-center text-sm text-red-300" role="alert">
+                {searchError}
+              </p>
+            )}
+
             {searchResults.length > 0 && (
               <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
                 {searchResults.map((player) => (
-                  <div
+                  <button
+                    type="button"
                     key={player.id}
                     onClick={() => setSelectedPlayer(player)}
-                    className="flex items-center justify-between p-3.5 rounded-2xl bg-background-tertiary hover:bg-background border border-text-secondary/15 hover:border-accent/40 cursor-pointer transition-all group"
+                    className="flex w-full items-center justify-between p-3.5 rounded-2xl bg-background-tertiary hover:bg-background border border-text-secondary/15 hover:border-accent/40 text-left transition-all group focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full bg-accent/20 text-accent font-bold flex items-center justify-center text-sm group-hover:bg-accent group-hover:text-white transition-colors">
@@ -445,12 +557,12 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
                     <span className="px-3 py-1.5 bg-accent/20 text-accent text-xs font-semibold rounded-xl group-hover:bg-accent group-hover:text-white transition-colors">
                       Select Player
                     </span>
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
 
-            {searchQuery.trim().length >= 2 && !searching && searchResults.length === 0 && (
+            {searchQuery.trim().length >= 2 && !searching && !searchError && searchResults.length === 0 && (
               <div className="p-6 text-center text-text-secondary text-sm bg-background-tertiary rounded-2xl border border-text-secondary/10">
                 No registered players found matching &quot;{searchQuery}&quot;.
               </div>
@@ -556,6 +668,8 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
             <div className="space-y-2">
               {sentInvitations.map((inv) => {
                 const acceptedGameId = inv.status === 'accepted' ? inv.game_id : null;
+                const expiry = inv.status === 'pending' ? getInvitationExpiry(inv.expires_at, now) : null;
+                const createdAt = formatInvitationDate(inv.created_at, language);
                 return (
                   <div key={inv.id} className="flex items-center justify-between bg-background-tertiary p-3 rounded-xl border border-text-secondary/10">
                     <div>
@@ -563,8 +677,22 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
                         Invited <strong className="text-accent">@{inv.receiver?.username || 'Player'}</strong> ({inv.time_control})
                       </p>
                       <p className="text-xs text-text-secondary">
-                        {acceptedGameId ? 'Invitation accepted' : 'Waiting for response…'}
+                        {acceptedGameId
+                          ? 'Invitation accepted'
+                          : expiry?.expired
+                            ? t('invitationExpired')
+                            : 'Waiting for response…'}
                       </p>
+                      {createdAt && (
+                        <p className="text-xs text-text-secondary">
+                          {t('invitationCreatedAt')}: {createdAt}
+                        </p>
+                      )}
+                      {expiry && !expiry.expired && (
+                        <p className="text-xs text-accent">
+                          {t('invitationExpiresIn')} {expiry.countdown}
+                        </p>
+                      )}
                     </div>
                     {acceptedGameId ? (
                       <Link
@@ -577,8 +705,8 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
                     ) : (
                       <button
                         onClick={() => void handleRespond(inv.id, 'cancel')}
-                        disabled={submitting}
-                        className="px-3 py-1.5 bg-background hover:bg-red-500/20 text-text-secondary hover:text-red-300 text-xs font-semibold rounded-lg border border-text-secondary/20 transition-colors"
+                        disabled={submitting || Boolean(expiry?.expired)}
+                        className="px-3 py-1.5 bg-background hover:bg-red-500/20 text-text-secondary hover:text-red-300 text-xs font-semibold rounded-lg border border-text-secondary/20 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         Cancel Invite
                       </button>

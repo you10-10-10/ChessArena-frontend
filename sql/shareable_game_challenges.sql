@@ -138,7 +138,7 @@ BEGIN
     'timeControl', challenge.time_control,
     'selectedColor', challenge.selected_color,
     'expiresAt', challenge.expires_at,
-    'creator', jsonb_build_object('username', creator_username, 'rating', COALESCE(creator_rating, 1200)),
+    'creator', jsonb_build_object('username', creator_username, 'rating', COALESCE(creator_rating, 200)),
     'recipientUsername', recipient_username,
     'isCreator', challenge.creator_id = requesting_user,
     'isRecipient', challenge.recipient_id IS NULL OR challenge.recipient_id = requesting_user,
@@ -199,6 +199,21 @@ BEGIN
     RETURN jsonb_build_object('status', 'expired');
   END IF;
 
+  PERFORM pg_advisory_xact_lock(hashtext('chessarena-matchmaking'));
+  IF EXISTS (
+    SELECT 1
+    FROM public.games
+    WHERE status = 'in_progress'
+      AND result = 'in_progress'
+      AND (
+        white_player_id IN (challenge.creator_id, requesting_user)
+        OR black_player_id IN (challenge.creator_id, requesting_user)
+      )
+  ) THEN
+    RAISE EXCEPTION 'One or both players already have an active game'
+      USING ERRCODE = 'P0001';
+  END IF;
+
   IF challenge.selected_color = 'white' THEN
     white_id := challenge.creator_id;
     black_id := requesting_user;
@@ -222,13 +237,17 @@ BEGIN
   VALUES (
     white_id,
     black_id,
-    COALESCE(white_rating_val, 1200),
-    COALESCE(black_rating_val, 1200),
+    COALESCE(white_rating_val, 200),
+    COALESCE(black_rating_val, 200),
     challenge.time_control,
     'in_progress',
     'in_progress'
   )
   RETURNING id INTO new_game_id;
+
+  DELETE FROM public.matchmaking_queue
+  WHERE user_id IN (challenge.creator_id, requesting_user)
+    AND status = 'queued';
 
   UPDATE public.shareable_game_challenges
   SET status = 'accepted', accepted_by = requesting_user, game_id = new_game_id

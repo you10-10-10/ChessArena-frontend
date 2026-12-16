@@ -25,7 +25,7 @@ function setupClient(overrides: Record<string, unknown> = {}) {
   mockedCreateServerClient.mockResolvedValue({
     auth: {
       getUser: jest.fn().mockResolvedValue({
-        data: { user: { id: userId } },
+        data: { user: { id: userId, email_confirmed_at: '2026-01-01T00:00:00Z' } },
         error: null,
       }),
     },
@@ -73,6 +73,53 @@ describe('game invitation API', () => {
 
     expect(response.status).toBe(400);
     expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('sends an invitation using the selected player and game options', async () => {
+    rpc.mockResolvedValue({
+      data: { status: 'invited', invitationId: '00000000-0000-4000-8000-000000000003' },
+      error: null,
+    });
+
+    const response = await POST(new Request('http://localhost/api/invitations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        recipientUsername: '  FriendName  ',
+        gameMode: 'blitz',
+        timeControl: '3+2',
+        selectedColor: 'white',
+      }),
+    }));
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      status: 'invited',
+      invitationId: '00000000-0000-4000-8000-000000000003',
+    });
+    expect(rpc).toHaveBeenCalledWith('send_game_invitation', {
+      p_recipient_username: 'FriendName',
+      p_game_mode: 'blitz',
+      p_time_control: '3+2',
+      p_selected_color: 'white',
+    });
+  });
+
+  it('explains when the signed-in account has no player profile', async () => {
+    rpc.mockResolvedValue({
+      data: null,
+      error: { code: '55000', message: 'profile missing' },
+    });
+
+    const response = await POST(new Request('http://localhost/api/invitations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ recipientUsername: 'friend' }),
+    }));
+    const payload = await response.json();
+
+    expect(response.status).toBe(503);
+    expect(payload.error).toContain('sql/fix_matchmaking_and_seed_puzzles.sql');
   });
 
   it('normalizes an accepted invitation game ID for navigation', async () => {

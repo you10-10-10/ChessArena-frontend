@@ -20,6 +20,7 @@ export interface LegalDestination {
 export class GameEngine {
   private chess: Chess;
   private initialFen: string;
+  private moveHistoryCache: Move[] | null = null;
 
   constructor(fen?: string) {
     this.chess = new Chess(fen);
@@ -61,16 +62,24 @@ export class GameEngine {
   }
 
   get moveHistory(): Move[] {
-    return this.chess.history({ verbose: true }).map((m, i) => ({
-      index: i,
-      move: m.san,
-      fen: this.getFenAtMove(i),
-      from: m.from,
-      to: m.to,
-      color: m.color,
-      captured: m.captured,
-      promotion: m.promotion,
-    }));
+    if (this.moveHistoryCache) return this.moveHistoryCache;
+
+    const history = this.chess.history({ verbose: true });
+    const replay = new Chess(this.initialFen);
+    this.moveHistoryCache = history.map((move, index) => {
+      replay.move(move);
+      return {
+        index,
+        move: move.san,
+        fen: replay.fen(),
+        from: move.from,
+        to: move.to,
+        color: move.color,
+        captured: move.captured,
+        promotion: move.promotion,
+      };
+    });
+    return this.moveHistoryCache.map((move) => ({ ...move }));
   }
 
   getFenAtMove(moveIndex: number): string {
@@ -123,6 +132,7 @@ export class GameEngine {
 
     try {
       const result = this.chess.move({ from: from as Square, to: to as Square, promotion });
+      this.moveHistoryCache = null;
       return {
         success: true,
         move: {
@@ -147,6 +157,7 @@ export class GameEngine {
       if (!result) {
         return { success: false, error: 'Illegal move' };
       }
+      this.moveHistoryCache = null;
       return {
         success: true,
         move: {
@@ -168,11 +179,13 @@ export class GameEngine {
   reset(): void {
     this.chess.reset();
     this.initialFen = this.chess.fen();
+    this.moveHistoryCache = null;
   }
 
   undo(): Move | null {
     const undoneMove = this.chess.undo();
     if (!undoneMove) return null;
+    this.moveHistoryCache = null;
     return {
       index: this.chess.history().length,
       move: undoneMove.san,
@@ -189,6 +202,7 @@ export class GameEngine {
     try {
       this.chess.load(fen);
       this.initialFen = this.chess.fen();
+      this.moveHistoryCache = null;
       return true;
     } catch {
       return false;
@@ -209,6 +223,7 @@ export class GameEngine {
 
     this.chess = chess;
     this.initialFen = initialFen;
+    this.moveHistoryCache = null;
     return true;
   }
 

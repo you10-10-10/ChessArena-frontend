@@ -8,16 +8,27 @@ import { createServerClient } from '@/lib/supabase/server';
 type RouteContext = { params: Promise<{ gameId: string }> };
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+function getProfileRelation(value: unknown): Record<string, unknown> | null {
+  if (Array.isArray(value)) {
+    return value[0] && typeof value[0] === 'object'
+      ? value[0] as Record<string, unknown>
+      : null;
+  }
+  return value && typeof value === 'object'
+    ? value as Record<string, unknown>
+    : null;
+}
+
 async function getPlayer() {
-  const authClient = await createServerClient();
-  const { data: { user }, error } = await authClient.auth.getUser();
-  return { user: error ? null : user };
+  const supabase = await createServerClient();
+  const { data: { user }, error } = await supabase.auth.getUser();
+  return { user: error || !user?.email_confirmed_at ? null : user, supabase };
 }
 
 function gameActionErrorResponse(error: { code?: string }, fallback: string) {
   if (error.code === 'PGRST202' || error.code === '42883') {
     return NextResponse.json(
-      { error: 'The game-results database update is missing. Apply the latest sql/fix_matchmaking_and_seed_puzzles.sql in Supabase.' },
+      { error: 'The game-results database update is missing. Apply the reviewed staging migrations.' },
       { status: 503 },
     );
   }
@@ -42,13 +53,19 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
 
     const supabase = await createServerClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) {
+    if (authError || !user || !user.email_confirmed_at) {
       return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
     }
 
     const { data: game, error } = await supabase
       .from('games')
-      .select('id, white_player_id, black_player_id, white_rating, black_rating, white_rating_change, black_rating_change, time_control, status, result, moves, fen, started_at, ended_at')
+      .select(`
+        id, white_player_id, black_player_id, white_rating, black_rating,
+        white_rating_change, black_rating_change, time_control, status, result,
+        moves, fen, started_at, ended_at,
+        white_profile:profiles!games_white_player_id_fkey(username, rating),
+        black_profile:profiles!games_black_player_id_fkey(username, rating)
+      `)
       .eq('id', gameId)
       .maybeSingle();
 
@@ -72,12 +89,25 @@ export async function GET(_request: NextRequest, { params }: RouteContext) {
       return NextResponse.json({ error: 'Game data is invalid' }, { status: 500 });
     }
 
+    const whiteProfile = getProfileRelation(game.white_profile);
+    const blackProfile = getProfileRelation(game.black_profile);
+
     return NextResponse.json({
       id: game.id,
       whitePlayerId: game.white_player_id,
       blackPlayerId: game.black_player_id,
-      whiteRating: game.white_rating,
-      blackRating: game.black_rating,
+      whiteUsername: typeof whiteProfile?.username === 'string'
+        ? whiteProfile.username
+        : 'White player',
+      blackUsername: typeof blackProfile?.username === 'string'
+        ? blackProfile.username
+        : 'Black player',
+      whiteRating: typeof whiteProfile?.rating === 'number'
+        ? whiteProfile.rating
+        : game.white_rating,
+      blackRating: typeof blackProfile?.rating === 'number'
+        ? blackProfile.rating
+        : game.black_rating,
       whiteRatingChange: game.white_rating_change,
       blackRatingChange: game.black_rating_change,
       timeControl: parseTimeControl(game.time_control),
@@ -101,7 +131,7 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
       return NextResponse.json({ error: 'Invalid game ID' }, { status: 400 });
     }
 
-    const { user } = await getPlayer();
+    const { user, supabase } = await getPlayer();
     if (!user) {
       return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
     }
@@ -123,21 +153,7 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
       return NextResponse.json({ error: 'Invalid move request' }, { status: 400 });
     }
 
-    let admin: ReturnType<typeof createAdminClient>;
-    try {
-      admin = createAdminClient();
-    } catch (error) {
-      console.error('Game action admin client is unavailable:', {
-        gameId,
-        userId: user.id,
-        message: error instanceof Error ? error.message : 'Unknown error',
-      });
-      return NextResponse.json(
-        { error: 'Online moves are not configured. Set the server-only SUPABASE_SERVICE_KEY.' },
-        { status: 503 },
-      );
-    }
-    const { data: game, error: lookupError } = await admin
+    const { data: game, error: lookupError } = await supabase
       .from('games')
       .select('id, white_player_id, black_player_id, status, result, moves, fen')
       .eq('id', gameId)
@@ -163,6 +179,21 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
     ) {
       console.error('Game has invalid persisted state:', game.id);
       return NextResponse.json({ error: 'Game data is invalid' }, { status: 500 });
+    }
+
+    let admin: ReturnType<typeof createAdminClient>;
+    try {
+      admin = createAdminClient();
+    } catch (error) {
+      console.error('Game action admin client is unavailable:', {
+        gameId,
+        userId: user.id,
+        message: error instanceof Error ? error.message : 'Unknown error',
+      });
+      return NextResponse.json(
+        { error: 'Online moves are not configured. Set the server-only SUPABASE_SERVICE_KEY.' },
+        { status: 503 },
+      );
     }
 
     if (body.action === 'resign') {

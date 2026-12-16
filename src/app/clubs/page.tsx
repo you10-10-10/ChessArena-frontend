@@ -2,6 +2,18 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import {
+  AlertCircle,
+  Crown,
+  LoaderCircle,
+  LogIn,
+  LogOut,
+  Plus,
+  Search,
+  Trophy,
+  UserPlus,
+  UsersRound,
+} from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase/client';
 import { getErrorMessage } from '@/lib/utils';
@@ -169,26 +181,43 @@ export default function ClubsPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 text-text-primary">
       <header className="mb-8">
-        <p className="text-sm font-semibold uppercase tracking-wide text-accent">ChessArena community</p>
-        <h1 className="mt-1 text-3xl font-bold md:text-4xl">Clubs</h1>
+        <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-accent">
+          <UsersRound className="h-4 w-4" aria-hidden="true" />
+          ChessArena community
+        </p>
+        <h1 className="mt-1 flex items-center gap-3 text-3xl font-bold md:text-4xl">
+          <UsersRound className="h-7 w-7 text-accent-light" aria-hidden="true" />
+          Clubs
+        </h1>
         <p className="mt-2 max-w-2xl text-text-secondary">
           Find your chess community, meet players, and organize club tournaments.
         </p>
       </header>
 
-      {error && <div role="alert" className="mb-5 break-words rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-red-300">{error}</div>}
+      {error && (
+        <div role="alert" className="mb-5 flex items-start gap-2 break-words rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-red-300">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
+        </div>
+      )}
       {notice && <p role="status" className="mb-5 rounded-lg border border-green-500/30 bg-green-500/10 p-4 text-green-300">{notice}</p>}
 
       {!user && (
         <div className="mb-6 rounded-xl border border-accent/20 bg-background-secondary p-5">
           Sign in to join a club or create one.{' '}
-          <Link href="/auth/login" className="font-semibold text-accent hover:underline">Sign in</Link>
+          <Link href="/auth/login" className="inline-flex items-center gap-1 font-semibold text-accent hover:underline">
+            <LogIn className="h-4 w-4" aria-hidden="true" />
+            Sign in
+          </Link>
         </div>
       )}
 
       {user && (
         <section className="mb-8 rounded-xl border border-accent/20 bg-background-secondary p-5 md:p-6">
-          <h2 className="text-xl font-bold">Start a club</h2>
+          <h2 className="flex items-center gap-2 text-xl font-bold">
+            <Plus className="h-5 w-5 text-accent-light" aria-hidden="true" />
+            Start a club
+          </h2>
           <p className="mt-1 text-sm text-text-secondary">Create a public home for your chess group. You will be its owner.</p>
           <form onSubmit={(event) => void handleCreate(event)} className="mt-4 grid gap-3 md:grid-cols-2">
             <label className="text-sm text-text-secondary">
@@ -218,8 +247,11 @@ export default function ClubsPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="shrink-0 rounded-lg bg-accent px-4 py-2 font-semibold text-white disabled:opacity-50"
+                className="arena-button-primary shrink-0"
               >
+                {saving
+                  ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  : <Plus className="h-4 w-4" aria-hidden="true" />}
                 {saving ? 'Creating…' : 'Create club'}
               </button>
             </div>
@@ -230,18 +262,24 @@ export default function ClubsPage() {
       <section>
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-2xl font-bold">Discover clubs</h2>
+            <h2 className="flex items-center gap-2 text-2xl font-bold">
+              <Search className="h-5 w-5 text-accent-light" aria-hidden="true" />
+              Discover clubs
+            </h2>
             <p className="mt-1 text-sm text-text-secondary">{clubs.length} public {clubs.length === 1 ? 'club' : 'clubs'}</p>
           </div>
           <label className="w-full text-sm text-text-secondary sm:w-72">
             Search clubs
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Name or topic"
-              className="mt-1 w-full rounded-lg border border-text-secondary/20 bg-background-secondary px-3 py-2 text-text-primary"
-            />
+            <span className="relative mt-1 block">
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" aria-hidden="true" />
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Name or topic"
+                className="arena-field py-2 ps-10"
+              />
+            </span>
           </label>
         </div>
 
@@ -266,17 +304,30 @@ export default function ClubsPage() {
                   <p className="mt-3 min-h-10 text-sm text-text-secondary">{club.description || 'A ChessArena player community.'}</p>
                 </div>
                 <div className="mt-5 flex items-center justify-between border-t border-text-secondary/10 pt-4">
-                  <span className="text-sm text-text-secondary">{club.memberCount} {club.memberCount === 1 ? 'member' : 'members'}</span>
+                  <span className="flex items-center gap-1.5 text-sm text-text-secondary">
+                    <UsersRound className="h-4 w-4" aria-hidden="true" />
+                    {club.memberCount} {club.memberCount === 1 ? 'member' : 'members'}
+                  </span>
                   <button
                     onClick={() => void handleMembership(club)}
                     disabled={!user || actionId === club.id || club.role === 'owner'}
-                    className="rounded-lg border border-accent/40 px-3 py-2 text-sm font-semibold text-accent disabled:cursor-not-allowed disabled:opacity-50"
+                    className="arena-button-secondary min-h-11 px-3 py-2 text-xs"
                   >
+                    {actionId === club.id
+                      ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      : club.role === 'owner'
+                        ? <Crown className="h-4 w-4 text-accent" aria-hidden="true" />
+                        : club.role
+                          ? <LogOut className="h-4 w-4" aria-hidden="true" />
+                          : user
+                            ? <UserPlus className="h-4 w-4 text-accent" aria-hidden="true" />
+                            : <LogIn className="h-4 w-4" aria-hidden="true" />}
                     {actionId === club.id ? 'Saving…' : club.role === 'owner' ? 'You own this club' : club.role ? 'Leave club' : user ? 'Join club' : 'Sign in to join'}
                   </button>
                 </div>
                 {club.role && ['owner', 'admin', 'moderator'].includes(club.role) && (
-                  <Link href="/tournaments" className="mt-3 text-center text-sm font-semibold text-accent hover:underline">
+                  <Link href="/tournaments" className="mt-3 inline-flex items-center justify-center gap-2 text-center text-sm font-semibold text-accent hover:underline">
+                    <Trophy className="h-4 w-4" aria-hidden="true" />
                     Organize a tournament
                   </Link>
                 )}

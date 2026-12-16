@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import Link from 'next/link';
-import { Play, Trophy, Puzzle, Award, ArrowRight, BookOpen, Radio, Video, type LucideIcon } from 'lucide-react';
+import { Award, ArrowRight, BookOpen, ChessKing, ChessPawn, Trophy, type LucideIcon } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
+import { useI18n } from '@/lib/i18n/context';
 
 interface LeaderboardPreview {
   username: string;
@@ -13,6 +14,7 @@ interface LeaderboardPreview {
 
 export default function HomePage() {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [topPlayers, setTopPlayers] = useState<LeaderboardPreview[]>([]);
   const [leaderboardState, setLeaderboardState] = useState<'loading' | 'ready' | 'error'>('loading');
 
@@ -27,11 +29,13 @@ export default function HomePage() {
 
       try {
         // Try leaderboard table first, then fall back to profiles
-        let { data, error } = await supabase
+        const { data: leaderboardData, error } = await supabase
           .from('leaderboard')
           .select('username, rating')
           .order('rating', { ascending: false })
           .limit(4);
+
+        let data = leaderboardData;
 
         // If leaderboard is empty or has no data, fall back to profiles
         if (!data || data.length === 0) {
@@ -50,8 +54,9 @@ export default function HomePage() {
 
         setTopPlayers(data ?? []);
         setLeaderboardState('ready');
-      } catch {
+      } catch (error) {
         if (!active) return;
+        console.error('Unable to load leaderboard preview:', error);
         setLeaderboardState('error');
       }
     }
@@ -63,21 +68,27 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-8 md:space-y-10">
       {/* Welcome Hero Dashboard Header */}
-      <div className="bg-background-secondary rounded-2xl p-6 md:p-8 border border-text-secondary/15 shadow-card relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl pointer-events-none" />
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
-          <div className="flex items-center space-x-4">
-            <div className="w-16 h-16 rounded-2xl bg-accent text-white font-bold text-2xl flex items-center justify-center shadow-lg shadow-accent/30">
-              {user ? String(user.user_metadata.username || user.email || 'P').charAt(0).toUpperCase() : '♔'}
+      <section className="surface-card relative isolate overflow-hidden rounded-[2rem] p-6 md:p-10">
+        <div aria-hidden="true" className="absolute -end-24 -top-32 -z-10 h-96 w-96 rounded-full bg-accent/10 blur-3xl" />
+        <p className="mb-8 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-accent-light">
+          <span className="h-px w-8 bg-accent" />
+          {t('homeEyebrow')}
+        </p>
+        <div className="relative z-10 flex flex-col items-start justify-between gap-7 md:flex-row md:items-center">
+          <div className="flex items-center gap-4">
+            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-accent text-2xl font-bold text-white shadow-glow-accent md:h-16 md:w-16">
+              {user
+                ? String(user.user_metadata.username || user.email || 'P').charAt(0).toUpperCase()
+                : <ChessKing className="h-7 w-7" aria-hidden="true" />}
             </div>
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-text-primary">
-                {user ? <>Welcome back, <span className="text-accent">{user.user_metadata.username || user.email?.split('@')[0] || 'Player'}</span>!</> : <>Welcome to <span className="text-accent">ChessArena</span></>}
+              <h1 className="text-2xl font-semibold tracking-tight text-text-primary md:text-4xl">
+                {user ? <>{t('welcomeBack')}, <span className="text-accent-light">{user.user_metadata.username || user.email?.split('@')[0] || 'Player'}</span></> : <>{t('welcomeTo')} <span className="text-accent-light">ChessArena</span></>}
               </h1>
-              <p className="text-text-secondary text-sm mt-1 flex items-center gap-2">
-                {user ? 'Signed in & Ready to Play' : 'Play a local game or sign in to save your progress.'}
+              <p className="mt-2 flex items-center gap-2 text-sm text-text-secondary">
+                {t('playChessDesc')}
               </p>
             </div>
           </div>
@@ -85,112 +96,98 @@ export default function HomePage() {
           <div className="flex flex-wrap gap-3">
             <Link
               href="/play"
-              className="px-6 py-3 bg-accent hover:bg-accent-hover text-white font-semibold rounded-xl transition-all shadow-lg shadow-accent/30 flex items-center space-x-2"
+              className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 font-semibold text-white shadow-lg shadow-black/20 transition-all hover:-translate-y-0.5 hover:bg-accent-hover"
             >
-              <Play className="w-5 h-5 fill-current" />
-              <span>Play Chess</span>
+              <ChessPawn className="h-5 w-5" aria-hidden="true" />
+              <span>{t('playChess')}</span>
             </Link>
             <Link
               href="/tournaments"
-              className="px-6 py-3 bg-background-tertiary hover:bg-background text-text-primary font-semibold rounded-xl transition-all border border-text-secondary/20 flex items-center space-x-2"
+              className="inline-flex items-center gap-2 rounded-xl border border-text-secondary/15 bg-background-tertiary px-5 py-3 font-semibold text-text-primary transition-colors hover:border-accent/40 hover:bg-background-secondary"
             >
-              <Trophy className="w-5 h-5 text-yellow-400" />
-              <span>Tournaments</span>
+              <Trophy className="h-5 w-5 text-yellow-300" aria-hidden="true" />
+              <span>{t('tournaments')}</span>
             </Link>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Quick Access Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <QuickCard
-          title="Play Online"
-          description="Matchmaking and bot games"
-          icon={Play}
+          title={t('playOnline')}
+          description={t('matchmakingBotsDesc')}
+          icon={ChessPawn}
           href="/play"
-          badge="Matchmaking"
+          badge={t('onlineQuickMatch')}
         />
         <QuickCard
-          title="Chess Academy"
-          description="Interactive lessons & tutorials"
+          title={t('chessAcademy')}
+          description={t('interactiveLessonsDesc')}
           icon={BookOpen}
           href="/learn"
-          badge="Learn"
-        />
-        <QuickCard
-          title="Live Broadcasts"
-          description="Watch top players stream live"
-          icon={Radio}
-          href="/live"
-          badge="Broadcasting"
-        />
-        <QuickCard
-          title="Live Sessions"
-          description="Book 1-on-1 coaching & classrooms"
-          icon={Video}
-          href="/sessions"
-          badge="Coaching"
+          badge={t('learn')}
         />
       </div>
 
       {/* Daily Challenge & Recent Activity Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 bg-background-secondary rounded-2xl p-6 md:p-8 border border-text-secondary/15 flex flex-col justify-between">
+        <div className="surface-card flex flex-col justify-between rounded-[1.75rem] p-6 md:col-span-2 md:p-8">
           <div>
             <div className="flex justify-between items-center mb-4">
-              <span className="px-3 py-1 bg-accent/20 text-accent text-xs font-semibold rounded-full border border-accent/30">
-                Puzzle & Training Center
+              <span className="rounded-full border border-accent/25 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent-light">
+                {t('dailyChallenge')}
               </span>
             </div>
-            <h2 className="text-2xl font-bold text-text-primary mb-2">Sharpen your tactical vision</h2>
-            <p className="text-text-secondary text-sm mb-6">
-              Solve hundreds of verified chess puzzles, climb the puzzle rating leaderboard, and master endgame checkmates.
+            <h2 className="mb-2 text-2xl font-semibold tracking-tight text-text-primary md:text-3xl">{t('chessPuzzles')}</h2>
+            <p className="mb-6 max-w-2xl text-sm leading-6 text-text-secondary">
+              {t('chessPuzzlesDesc')}
             </p>
           </div>
-          <div className="flex items-center space-x-4">
+          <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/puzzles"
-              className="px-6 py-3 bg-accent hover:bg-accent-hover text-white font-semibold rounded-xl transition-colors inline-flex items-center space-x-2 shadow-md shadow-accent/20"
+              className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 font-semibold text-white transition-colors hover:bg-accent-hover"
             >
-              <span>Solve Puzzles</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>{t('puzzles')}</span>
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
             </Link>
             <Link
               href="/learn"
-              className="px-6 py-3 bg-background-tertiary hover:bg-background text-text-primary font-medium rounded-xl transition-colors border border-text-secondary/20"
+              className="rounded-xl border border-text-secondary/15 bg-background-tertiary px-5 py-3 font-medium text-text-primary transition-colors hover:border-accent/40 hover:bg-background-secondary"
             >
-              Explore Academy
+              {t('chessAcademy')}
             </Link>
           </div>
         </div>
 
         {/* Live Leaderboard Preview */}
-        <div className="bg-background-secondary rounded-2xl p-6 border border-text-secondary/15">
+        <div className="surface-card rounded-[1.75rem] p-6">
           <div className="flex justify-between items-center mb-4">
             <h3 className="font-bold text-text-primary flex items-center gap-2">
-              <Award className="w-5 h-5 text-accent" />
-              Top Players
+              <Award className="h-5 w-5 text-accent-light" />
+              {t('topPlayers')}
             </h3>
-            <Link href="/leaderboard" className="text-xs text-accent hover:underline">View All</Link>
+            <Link href="/leaderboard" className="text-xs font-semibold text-accent-light hover:underline">{t('viewAll')}</Link>
           </div>
           <div className="space-y-3">
             {leaderboardState === 'loading' && (
-              <p className="text-sm text-text-secondary">Loading rankings…</p>
+              <p className="text-sm text-text-secondary">{t('rankingsLoading')}</p>
             )}
             {leaderboardState === 'error' && (
-              <p className="text-sm text-text-secondary">Rankings available in global leaderboard.</p>
+              <p className="text-sm text-text-secondary">{t('rankingsUnavailable')}</p>
             )}
             {leaderboardState === 'ready' && topPlayers.length === 0 && (
               <div className="flex flex-col items-center justify-center py-6 text-center">
-                <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center mb-3">
-                  <Award className="w-6 h-6 text-accent" />
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-accent/10">
+                  <Award className="h-6 w-6 text-accent-light" />
                 </div>
-                <p className="text-sm text-text-secondary mb-3">No ranked players yet.</p>
+                <p className="text-sm text-text-secondary mb-3">{t('noRankedPlayers')}</p>
                 <Link
                   href="/play"
-                  className="text-xs text-accent hover:underline font-semibold"
+                  className="text-xs font-semibold text-accent-light hover:underline"
                 >
-                  Play a game to appear here →
+                  {t('playToRank')} →
                 </Link>
               </div>
             )}
@@ -217,15 +214,17 @@ function QuickCard({ title, description, icon: Icon, href, badge }: {
   href: string;
   badge: string;
 }) {
+  const { t } = useI18n();
+
   return (
     <Link
       href={href}
-      className="bg-background-secondary p-6 rounded-2xl border border-text-secondary/15 hover:border-accent/40 transition-all duration-300 group flex flex-col justify-between shadow-card hover:-translate-y-0.5"
+      className="surface-card group flex flex-col justify-between rounded-2xl p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/40 sm:p-6"
     >
       <div>
         <div className="flex items-center justify-between mb-4">
           <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center group-hover:bg-accent/20 transition-colors">
-            <Icon className="w-6 h-6 text-accent" />
+            <Icon className="h-6 w-6 text-accent-light" />
           </div>
           <span className="text-xs text-text-secondary bg-background-tertiary px-2.5 py-1 rounded-full border border-text-secondary/10">
             {badge}
@@ -234,9 +233,9 @@ function QuickCard({ title, description, icon: Icon, href, badge }: {
         <h3 className="text-lg font-bold text-text-primary mb-1 group-hover:text-accent transition-colors">{title}</h3>
         <p className="text-text-secondary text-sm">{description}</p>
       </div>
-      <div className="mt-6 flex items-center text-accent text-sm font-semibold group-hover:translate-x-1 transition-transform">
-        <span>Get started</span>
-        <ArrowRight className="w-4 h-4 ml-1.5" />
+      <div className="mt-6 flex items-center text-accent text-sm font-semibold transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
+        <span>{t('getStarted')}</span>
+        <ArrowRight className="ms-1.5 h-4 w-4 rtl:rotate-180" />
       </div>
     </Link>
   );

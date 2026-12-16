@@ -6,7 +6,7 @@ const TIME_CONTROLS = new Set(['1+0', '3+0', '3+2', '5+0', '10+0', '10+5', '15+1
 async function getAuthenticatedClient() {
   const client = await createServerClient();
   const { data: { user }, error } = await client.auth.getUser();
-  if (error || !user) return { client, user: null };
+  if (error || !user?.email_confirmed_at) return { client, user: null };
   return { client, user };
 }
 
@@ -56,6 +56,9 @@ export async function POST(request: NextRequest) {
         p_time_control: body.timeControl,
       });
       if (error) {
+        if (error.code === 'P0001' && error.message === 'One or both players already have an active game') {
+          return NextResponse.json({ error: error.message }, { status: 409 });
+        }
         console.error('Matchmaking join failed:', error.message);
         return NextResponse.json({ error: 'Matchmaking is temporarily unavailable' }, { status: 503 });
       }

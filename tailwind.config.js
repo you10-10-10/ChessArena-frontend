@@ -8,22 +8,22 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        background: '#171A1F',
-        'background-secondary': '#20252B',
-        'background-tertiary': '#2A2F36',
+        background: '#0B1210',
+        'background-secondary': '#121C18',
+        'background-tertiary': '#1B2922',
         accent: {
-          DEFAULT: '#81B64C',
-          hover: '#6FA13D',
-          light: '#9AC96E',
+          DEFAULT: '#A5D186',
+          hover: '#B5DB9A',
+          light: '#C5E6A7',
         },
         text: {
-          primary: '#F5F5F5',
-          secondary: '#A9B0B8',
-          muted: '#6B7280',
+          primary: '#F2F5EF',
+          secondary: '#AAB8AE',
+          muted: '#738178',
         },
         board: {
-          light: '#EEEED2',
-          dark: '#769656',
+          light: '#EEE4CF',
+          dark: '#78976A',
         },
         status: {
           success: '#22C55E',
@@ -37,9 +37,9 @@ module.exports = {
         display: ['Poppins', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.2)',
-        'elevated': '0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -4px rgba(0, 0, 0, 0.3)',
-        'glow-accent': '0 0 20px rgba(129, 182, 76, 0.3)',
+        card: '0 18px 48px rgba(0,  0, 0, 0.18)',
+        elevated: '0 24px 64px rgba(0, 0, 0, 0.28)',
+        'glow-accent': '0 0 28px rgba(92, 151, 81, 0.22)',
       },
       animation: {
         'fade-in': 'fadeIn 0.3s ease-out',

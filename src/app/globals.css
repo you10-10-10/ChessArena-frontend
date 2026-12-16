@@ -4,16 +4,16 @@
 
 /* Custom CSS variables for design system */
 :root {
-  --background: #171A1F;
-  --background-secondary: #20252B;
-  --background-tertiary: #2A2F36;
-  --accent: #81B64C;
-  --accent-hover: #6FA13D;
-  --text-primary: #F5F5F5;
-  --text-secondary: #A9B0B8;
-  --text-muted: #6B7280;
-  --board-light: #EEEED2;
-  --board-dark: #769656;
+  --background: #0B1210;
+  --background-secondary: #121C18;
+  --background-tertiary: #1B2922;
+  --accent: #A5D186;
+  --accent-hover: #B5DB9A;
+  --text-primary: #F2F5EF;
+  --text-secondary: #AAB8AE;
+  --text-muted: #738178;
+  --board-light: #EEE4CF;
+  --board-dark: #78976A;
   --status-success: #22C55E;
   --status-warning: #F59E0B;
   --status-error: #EF4444;
@@ -21,16 +21,56 @@
 }
 
 .dark {
-  --background: #171A1F;
-  --background-secondary: #20252B;
-  --background-tertiary: #2A2F36;
-  --accent: #81B64C;
-  --accent-hover: #6FA13D;
-  --text-primary: #F5F5F5;
-  --text-secondary: #A9B0B8;
-  --text-muted: #6B7280;
-  --board-light: #EEEED2;
-  --board-dark: #769656;
+  --background: #0B1210;
+  --background-secondary: #121C18;
+  --background-tertiary: #1B2922;
+  --accent: #A5D186;
+  --accent-hover: #B5DB9A;
+  --text-primary: #F2F5EF;
+  --text-secondary: #AAB8AE;
+  --text-muted: #738178;
+  --board-light: #EEE4CF;
+  --board-dark: #78976A;
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 82% 0%, rgb(62 124 74 / 10%), transparent 34rem),
+    var(--background);
+  color: var(--text-primary);
+  text-rendering: optimizeLegibility;
+}
+
+@layer components {
+  .arena-card {
+    @apply rounded-2xl border border-text-secondary/15 bg-background-secondary text-text-primary shadow-card;
+  }
+
+  .arena-field {
+    @apply w-full rounded-xl border border-text-secondary/15 bg-background-tertiary/80 px-4 py-3 text-text-primary placeholder:text-text-muted transition-colors focus:border-accent/70 focus:bg-background-tertiary;
+  }
+
+  .arena-button-primary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .arena-button-secondary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-text-secondary/20 bg-background-tertiary px-4 py-2 text-sm font-semibold text-text-primary transition-colors hover:border-accent/40 hover:bg-background-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .arena-icon-button {
+    @apply grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-text-secondary/15 bg-background-secondary text-text-primary transition-colors hover:border-accent/40 hover:text-accent-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50;
+  }
+}
+
+::selection {
+  background: rgb(123 174 96 / 35%);
+  color: var(--text-primary);
 }
 
 /* Chessboard squares */
@@ -69,13 +109,59 @@
 
 /* Focus states */
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.surface-card {
+  border: 1px solid rgb(170 184 174 / 11%);
+  background: linear-gradient(145deg, rgb(24 37 31 / 96%), rgb(17 27 23 / 98%));
+  box-shadow: 0 18px 48px rgb(0 0 0 / 18%);
+}
+
+.bg-accent.text-white,
+.bg-accent-hover.text-white {
+  color: #0B1210;
+}
+
+.surface-muted {
+  border: 1px solid rgb(170 184 174 / 9%);
+  background: rgb(27 41 34 / 72%);
+}
+
+@layer utilities {
+  .bg-background-secondary {
+    background-image: linear-gradient(145deg, rgb(24 37 31 / 96%), rgb(17 27 23 / 98%));
+  }
+
+  [dir='rtl'] [class*='space-x-'] > :not([hidden]) ~ :not([hidden]) {
+    --tw-space-x-reverse: 1;
+  }
+
+  [dir='rtl'] .text-left {
+    text-align: right;
+  }
+
+  [dir='rtl'] .text-right {
+    text-align: left;
+  }
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

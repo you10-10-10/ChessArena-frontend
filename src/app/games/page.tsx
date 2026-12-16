@@ -9,6 +9,7 @@ interface GameHistoryItem {
   id: string;
   opponent: string;
   result: 'win' | 'loss' | 'draw' | 'in_progress';
+  status: 'waiting' | 'in_progress' | 'completed' | 'abandoned';
   timeControl: string;
   date: string;
   moves: string[];
@@ -29,7 +30,7 @@ export default function GamesHistoryPage() {
 
       const { data, error } = await supabase
         .from('games')
-        .select('id, white_player_id, black_player_id, result, time_control, started_at, moves')
+        .select('id, white_player_id, black_player_id, result, status, time_control, started_at, moves')
         .or(`white_player_id.eq.${user.id},black_player_id.eq.${user.id}`)
         .order('started_at', { ascending: false })
         .limit(20);
@@ -66,6 +67,7 @@ export default function GamesHistoryPage() {
           id: g.id,
           opponent: opponentId ? usernames.get(opponentId) ?? 'Player' : 'Unknown opponent',
           result,
+          status: g.status ?? 'in_progress',
           timeControl: g.time_control || '3+2',
           date: new Date(g.started_at).toLocaleDateString(),
           moves: g.moves || [],
@@ -167,12 +169,21 @@ export default function GamesHistoryPage() {
                   <span className="text-sm text-text-secondary">
                     {game.moves.length} moves
                   </span>
-                  <Link
-                    href={`/game/${encodeURIComponent(game.id)}`}
-                    className="px-4 py-2 bg-background-tertiary hover:bg-background text-text-primary border border-text-secondary/20 rounded-lg transition-colors"
-                  >
-                    Review Game
-                  </Link>
+                  {game.status === 'completed' ? (
+                    <Link
+                      href={`/game/${encodeURIComponent(game.id)}/review`}
+                      className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-lg transition-colors font-bold"
+                    >
+                      Review Game
+                    </Link>
+                  ) : (
+                    <Link
+                      href={`/game/${encodeURIComponent(game.id)}`}
+                      className="px-4 py-2 bg-background-tertiary hover:bg-background text-text-primary border border-text-secondary/20 rounded-lg transition-colors"
+                    >
+                      Open Game
+                    </Link>
+                  )}
                 </div>
               </div>
             ))}

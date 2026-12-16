@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   try {
     const supabase = await createServerClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) {
+    if (authError || !user || !user.email_confirmed_at) {
       return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
     }
 

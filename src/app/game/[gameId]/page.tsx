@@ -12,6 +12,10 @@ interface GameResponse {
   id: string;
   whitePlayerId: string;
   blackPlayerId: string;
+  whiteUsername: string;
+  blackUsername: string;
+  whiteRating: number;
+  blackRating: number;
   status: 'waiting' | 'in_progress' | 'completed' | 'abandoned';
   result: string | null;
   whiteRatingChange: number | null;
@@ -201,9 +205,19 @@ export default function GamePage() {
             {game.status === 'in_progress' ? 'Moves sync with the game server.' : `${resultLabel || game.status}${ratingLabel}`}
           </p>
         </div>
-        <Link href="/play" className="rounded-lg border border-text-secondary/20 px-4 py-2 text-text-primary hover:bg-background-secondary">
-          Back to Lobby
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          {game.status === 'completed' && (
+            <Link
+              href={`/game/${encodeURIComponent(game.id)}/review`}
+              className="rounded-lg bg-accent px-4 py-2 font-bold text-white hover:bg-accent-hover"
+            >
+              Review Game
+            </Link>
+          )}
+          <Link href="/play" className="rounded-lg border border-text-secondary/20 px-4 py-2 text-text-primary hover:bg-background-secondary">
+            Back to Lobby
+          </Link>
+        </div>
       </div>
 
       {error && (
@@ -220,6 +234,10 @@ export default function GamePage() {
             onMove={handleMove}
             onReset={() => router.push('/play')}
             isWhitePlayer={isWhitePlayer}
+            whiteName={game.whiteUsername}
+            blackName={game.blackUsername}
+            whiteRating={game.whiteRating}
+            blackRating={game.blackRating}
             initialOrientation={isWhitePlayer ? 'white' : 'black'}
             allowReset={false}
             allowUndo={false}
@@ -244,10 +262,10 @@ export default function GamePage() {
           <div className="rounded-lg border border-text-secondary/10 bg-background-secondary p-4">
             <h2 className="mb-4 font-semibold text-text-primary">Players</h2>
             <p className="rounded-lg bg-background-tertiary p-3 text-text-primary">
-              White {game.whitePlayerId === user?.id ? '(you)' : ''}
+              {game.whiteUsername} {game.whitePlayerId === user?.id ? '(you)' : ''} · {game.whiteRating}
             </p>
             <p className="mt-3 rounded-lg bg-background-tertiary p-3 text-text-primary">
-              Black {game.blackPlayerId === user?.id ? '(you)' : ''}
+              {game.blackUsername} {game.blackPlayerId === user?.id ? '(you)' : ''} · {game.blackRating}
             </p>
           </div>
 

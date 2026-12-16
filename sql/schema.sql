@@ -2,6 +2,8 @@
 -- ChessArena Comprehensive SQL Schema
 -- Includes profiles, games, moves, tournaments, puzzles, and leaderboard
 
+REVOKE CREATE ON SCHEMA public FROM PUBLIC, anon, authenticated;
+
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- 1. Profiles
@@ -90,187 +92,6 @@ CREATE TABLE IF NOT EXISTS game_moves (
   fen TEXT NOT NULL,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
-CREATE OR REPLACE FUNCTION public.apply_online_game_action(
-  p_game_id UUID,
-  p_actor_id UUID,
-  p_expected_fen TEXT,
-  p_action TEXT,
-  p_next_fen TEXT DEFAULT NULL,
-  p_moves JSONB DEFAULT NULL,
-  p_pgn TEXT DEFAULT NULL,
-  p_result TEXT DEFAULT NULL
-)
-RETURNS JSONB
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public, pg_temp
-AS $$
-DECLARE
-  selected_game public.games%ROWTYPE;
-  white_rating_now INTEGER;
-  black_rating_now INTEGER;
-  white_games_played INTEGER;
-  black_games_played INTEGER;
-  white_score NUMERIC;
-  expected_white_score NUMERIC;
-  white_k_factor INTEGER;
-  black_k_factor INTEGER;
-  white_change INTEGER;
-  black_change INTEGER;
-BEGIN
-  IF p_actor_id IS NULL OR p_expected_fen IS NULL THEN
-    RAISE EXCEPTION 'Missing game action identity or state' USING ERRCODE = '22023';
-  END IF;
-
-  SELECT * INTO selected_game
-  FROM public.games
-  WHERE id = p_game_id
-  FOR UPDATE;
-
-  IF NOT FOUND THEN
-    RAISE EXCEPTION 'Game not found' USING ERRCODE = 'P0002';
-  END IF;
-  IF selected_game.white_player_id IS NULL OR selected_game.black_player_id IS NULL
-    OR (p_actor_id IS DISTINCT FROM selected_game.white_player_id
-      AND p_actor_id IS DISTINCT FROM selected_game.black_player_id) THEN
-    RAISE EXCEPTION 'You are not a participant in this game' USING ERRCODE = '42501';
-  END IF;
-  IF selected_game.status <> 'in_progress' OR selected_game.result <> 'in_progress' THEN
-    RAISE EXCEPTION 'Game is not in progress' USING ERRCODE = '40001';
-  END IF;
-  IF selected_game.fen IS DISTINCT FROM p_expected_fen THEN
-    RAISE EXCEPTION 'Game changed; refresh before retrying' USING ERRCODE = '40001';
-  END IF;
-
-  IF p_action = 'move' THEN
-    IF p_next_fen IS NULL OR BTRIM(p_next_fen) = ''
-      OR p_moves IS NULL
-      OR jsonb_typeof(p_moves) <> 'array'
-      OR p_pgn IS NULL
-      OR p_result IS NULL
-      OR p_result NOT IN ('in_progress', 'white_wins', 'black_wins', 'draw') THEN
-      RAISE EXCEPTION 'Invalid move state' USING ERRCODE = '22023';
-    END IF;
-    IF EXISTS (
-      SELECT 1
-      FROM jsonb_array_elements(p_moves) AS submitted_move(value)
-      WHERE jsonb_typeof(submitted_move.value) <> 'string'
-    ) OR jsonb_array_length(p_moves) <> jsonb_array_length(COALESCE(selected_game.moves, '[]'::jsonb)) + 1 THEN
-      RAISE EXCEPTION 'Move history is invalid' USING ERRCODE = '22023';
-    END IF;
-    IF selected_game.moves IS NOT NULL AND EXISTS (
-      SELECT 1
-      FROM jsonb_array_elements(selected_game.moves) WITH ORDINALITY AS old_move(value, position)
-      WHERE p_moves->(old_move.position - 1) IS DISTINCT FROM old_move.value
-    ) THEN
-      RAISE EXCEPTION 'Move history changed; refresh before retrying' USING ERRCODE = '40001';
-    END IF;
-
-    UPDATE public.games
-    SET fen = p_next_fen,
-        moves = p_moves,
-        pgn = p_pgn,
-        result = p_result,
-        status = CASE WHEN p_result = 'in_progress' THEN 'in_progress' ELSE 'completed' END,
-        ended_at = CASE WHEN p_result = 'in_progress' THEN NULL ELSE NOW() END,
-        updated_at = NOW()
-    WHERE id = p_game_id
-    RETURNING * INTO selected_game;
-  ELSIF p_action = 'resign' THEN
-    p_result := CASE
-      WHEN p_actor_id = selected_game.white_player_id THEN 'black_wins'
-      ELSE 'white_wins'
-    END;
-    UPDATE public.games
-    SET result = p_result,
-        status = 'completed',
-        ended_at = NOW(),
-        updated_at = NOW()
-    WHERE id = p_game_id
-    RETURNING * INTO selected_game;
-  ELSE
-    RAISE EXCEPTION 'Invalid game action' USING ERRCODE = '22023';
-  END IF;
-
-  IF selected_game.status <> 'completed' THEN
-    RETURN jsonb_build_object('status', selected_game.status, 'result', selected_game.result);
-  END IF;
-
-  PERFORM profile.id
-  FROM public.profiles AS profile
-  WHERE profile.id IN (selected_game.white_player_id, selected_game.black_player_id)
-  ORDER BY profile.id
-  FOR UPDATE;
-
-  SELECT COALESCE(white.rating, 1200), COALESCE(white.games_played, 0),
-         COALESCE(black.rating, 1200), COALESCE(black.games_played, 0)
-  INTO white_rating_now, white_games_played, black_rating_now, black_games_played
-  FROM public.profiles AS white
-  JOIN public.profiles AS black ON black.id = selected_game.black_player_id
-  WHERE white.id = selected_game.white_player_id;
-
-  IF NOT FOUND THEN
-    RAISE EXCEPTION 'A game participant profile is missing' USING ERRCODE = '23503';
-  END IF;
-
-  white_score := CASE selected_game.result
-    WHEN 'white_wins' THEN 1
-    WHEN 'black_wins' THEN 0
-    ELSE 0.5
-  END;
-  expected_white_score := 1 / (
-    1 + POWER(10::NUMERIC, (black_rating_now - white_rating_now)::NUMERIC / 400)
-  );
-  white_k_factor := CASE
-    WHEN white_games_played < 30 THEN 40
-    WHEN white_rating_now >= 2400 THEN 10
-    ELSE 20
-  END;
-  black_k_factor := CASE
-    WHEN black_games_played < 30 THEN 40
-    WHEN black_rating_now >= 2400 THEN 10
-    ELSE 20
-  END;
-  white_change := ROUND(white_k_factor * (white_score - expected_white_score))::INTEGER;
-  black_change := ROUND(black_k_factor * ((1 - white_score) - (1 - expected_white_score)))::INTEGER;
-
-  UPDATE public.profiles
-  SET rating = GREATEST(0, COALESCE(rating, 1200) + white_change),
-      games_played = COALESCE(games_played, 0) + 1,
-      wins = COALESCE(wins, 0) + CASE WHEN selected_game.result = 'white_wins' THEN 1 ELSE 0 END,
-      losses = COALESCE(losses, 0) + CASE WHEN selected_game.result = 'black_wins' THEN 1 ELSE 0 END,
-      draws = COALESCE(draws, 0) + CASE WHEN selected_game.result = 'draw' THEN 1 ELSE 0 END,
-      updated_at = NOW()
-  WHERE id = selected_game.white_player_id;
-
-  UPDATE public.profiles
-  SET rating = GREATEST(0, COALESCE(rating, 1200) + black_change),
-      games_played = COALESCE(games_played, 0) + 1,
-      wins = COALESCE(wins, 0) + CASE WHEN selected_game.result = 'black_wins' THEN 1 ELSE 0 END,
-      losses = COALESCE(losses, 0) + CASE WHEN selected_game.result = 'white_wins' THEN 1 ELSE 0 END,
-      draws = COALESCE(draws, 0) + CASE WHEN selected_game.result = 'draw' THEN 1 ELSE 0 END,
-      updated_at = NOW()
-  WHERE id = selected_game.black_player_id;
-
-  UPDATE public.games
-  SET white_rating_change = white_change,
-      black_rating_change = black_change
-  WHERE id = p_game_id;
-
-  RETURN jsonb_build_object(
-    'status', selected_game.status,
-    'result', selected_game.result,
-    'whiteRatingChange', white_change,
-    'blackRatingChange', black_change
-  );
-END;
-$$;
-
-REVOKE ALL ON FUNCTION public.apply_online_game_action(UUID, UUID, TEXT, TEXT, TEXT, JSONB, TEXT, TEXT)
-  FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.apply_online_game_action(UUID, UUID, TEXT, TEXT, TEXT, JSONB, TEXT, TEXT)
-  TO service_role;
 
 -- 4. Tournaments
 CREATE TABLE IF NOT EXISTS tournaments (
@@ -1141,28 +962,69 @@ BEGIN
     RAISE EXCEPTION 'Unsupported time control';
   END IF;
 
-  DELETE FROM matchmaking_queue WHERE user_id = requesting_user;
+  PERFORM pg_advisory_xact_lock(hashtext('chessarena-matchmaking'));
 
-  SELECT user_id INTO opponent_id
-  FROM matchmaking_queue
-  WHERE status = 'queued'
-    AND time_control = p_time_control
-    AND user_id <> requesting_user
-  ORDER BY joined_at
+  IF EXISTS (
+    SELECT 1
+    FROM public.games AS active_game
+    WHERE active_game.status = 'in_progress'
+      AND active_game.result = 'in_progress'
+      AND (
+        active_game.white_player_id = requesting_user
+        OR active_game.black_player_id = requesting_user
+      )
+  ) THEN
+    RAISE EXCEPTION 'One or both players already have an active game'
+      USING ERRCODE = 'P0001';
+  END IF;
+
+  DELETE FROM public.matchmaking_queue WHERE user_id = requesting_user;
+
+  SELECT queue_entry.user_id INTO opponent_id
+  FROM public.matchmaking_queue AS queue_entry
+  WHERE queue_entry.status = 'queued'
+    AND queue_entry.time_control = p_time_control
+    AND queue_entry.user_id <> requesting_user
+    AND NOT EXISTS (
+      SELECT 1
+      FROM public.games AS active_game
+      WHERE active_game.status = 'in_progress'
+        AND active_game.result = 'in_progress'
+        AND (
+          active_game.white_player_id = queue_entry.user_id
+          OR active_game.black_player_id = queue_entry.user_id
+        )
+    )
+  ORDER BY queue_entry.joined_at
   LIMIT 1
-  FOR UPDATE SKIP LOCKED;
+  FOR UPDATE OF queue_entry SKIP LOCKED;
 
   IF opponent_id IS NULL THEN
-    INSERT INTO matchmaking_queue (user_id, time_control, status)
+    INSERT INTO public.matchmaking_queue (user_id, time_control, status)
     VALUES (requesting_user, p_time_control, 'queued');
     RETURN jsonb_build_object('status', 'queued');
   END IF;
 
-  INSERT INTO games (
+  IF EXISTS (
+    SELECT 1
+    FROM public.games AS active_game
+    WHERE active_game.status = 'in_progress'
+      AND active_game.result = 'in_progress'
+      AND (
+        active_game.white_player_id IN (requesting_user, opponent_id)
+        OR active_game.black_player_id IN (requesting_user, opponent_id)
+      )
+  ) THEN
+    RAISE EXCEPTION 'One or both players already have an active game'
+      USING ERRCODE = 'P0001';
+  END IF;
+
+  INSERT INTO public.games (
     white_player_id, black_player_id, white_rating, black_rating,
     time_control, rated, format, status, result
   )
-  SELECT opponent_id, requesting_user, 200, 200,
+  SELECT opponent_id, requesting_user,
+    COALESCE(white.rating, 200), COALESCE(black.rating, 200),
     p_time_control, true,
     CASE
       WHEN p_time_control = '1+0' THEN 'bullet'
@@ -1171,8 +1033,8 @@ BEGIN
       ELSE 'classical'
     END,
     'in_progress', 'in_progress'
-  FROM profiles AS white
-  JOIN profiles AS black ON black.id = requesting_user
+  FROM public.profiles AS white
+  JOIN public.profiles AS black ON black.id = requesting_user
   WHERE white.id = opponent_id
   RETURNING id INTO created_game_id;
 
@@ -1180,11 +1042,11 @@ BEGIN
     RAISE EXCEPTION 'Unable to create matched game';
   END IF;
 
-  UPDATE matchmaking_queue
+  UPDATE public.matchmaking_queue
   SET status = 'matched', game_id = created_game_id
   WHERE user_id = opponent_id;
 
-  INSERT INTO matchmaking_queue (user_id, time_control, status, game_id)
+  INSERT INTO public.matchmaking_queue (user_id, time_control, status, game_id)
   VALUES (requesting_user, p_time_control, 'matched', created_game_id);
 
   RETURN jsonb_build_object('status', 'matched', 'gameId', created_game_id);
@@ -1354,7 +1216,7 @@ SELECT
     ELSE 'player_' || REPLACE(candidate.id::TEXT, '-', '')
   END,
   COALESCE(candidate.full_name, 'Chess Player'),
-  1200,
+  200,
   '{"boardTheme": "dark", "pieceTheme": "standard", "soundEnabled": true}'::jsonb
 FROM username_candidates AS candidate
 ON CONFLICT (id) DO NOTHING;

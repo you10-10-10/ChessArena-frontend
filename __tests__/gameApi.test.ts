@@ -26,8 +26,8 @@ function getCheckmatePosition() {
 }
 
 describe('online game result persistence', () => {
-  const mockedCreateServerClient = createServerClient as unknown as jest.Mock<Promise<unknown>, []>;
   const mockedCreateAdminClient = createAdminClient as unknown as jest.Mock<unknown, []>;
+  const mockedCreateServerClient = createServerClient as unknown as jest.Mock<Promise<unknown>, []>;
   const rpc = jest.fn<Promise<unknown>, []>();
 
   beforeEach(() => {
@@ -61,17 +61,16 @@ describe('online game result persistence', () => {
       },
       error: null,
     });
-    mockedCreateAdminClient.mockReturnValue({
-      from: jest.fn(() => gameQuery),
-      rpc,
-    });
+    mockedCreateAdminClient.mockReturnValue({ rpc });
     mockedCreateServerClient.mockResolvedValue({
       auth: {
         getUser: jest.fn<Promise<unknown>, []>().mockResolvedValue({
-          data: { user: { id: whitePlayerId } },
+          data: { user: { id: whitePlayerId, email_confirmed_at: '2026-01-01T00:00:00Z' } },
           error: null,
         }),
       },
+      from: jest.fn(() => gameQuery),
+      rpc,
     });
   });
 
@@ -105,7 +104,7 @@ describe('online game result persistence', () => {
     mockedCreateServerClient.mockResolvedValue({
       auth: {
         getUser: jest.fn().mockResolvedValue({
-          data: { user: { id: whitePlayerId } },
+          data: { user: { id: whitePlayerId, email_confirmed_at: '2026-01-01T00:00:00Z' } },
           error: null,
         }),
       },
@@ -118,6 +117,40 @@ describe('online game result persistence', () => {
     expect(response.status).toBe(200);
     expect(payload.moves).toEqual(checkmatePrelude);
     expect(mockedCreateAdminClient).not.toHaveBeenCalled();
+  });
+
+  it('rejects game review access for a signed-in account that is not a participant', async () => {
+    const query = {
+      select: jest.fn(),
+      eq: jest.fn(),
+      maybeSingle: jest.fn().mockResolvedValue({
+        data: {
+          id: gameId,
+          white_player_id: whitePlayerId,
+          black_player_id: blackPlayerId,
+          status: 'completed',
+          result: 'white_wins',
+          moves: checkmatePrelude,
+          fen: getCheckmatePosition().fen,
+        },
+        error: null,
+      }),
+    };
+    query.select.mockReturnValue(query);
+    query.eq.mockReturnValue(query);
+    mockedCreateServerClient.mockResolvedValue({
+      auth: {
+        getUser: jest.fn().mockResolvedValue({
+          data: { user: { id: '00000000-0000-4000-8000-000000000004', email_confirmed_at: '2026-01-01T00:00:00Z' } },
+          error: null,
+        }),
+      },
+      from: jest.fn(() => query),
+    });
+
+    const response = await GET({} as NextRequest, { params: Promise.resolve({ gameId }) });
+
+    expect(response.status).toBe(403);
   });
 
   it('rejects saved move history that does not match the persisted board position', async () => {
@@ -140,7 +173,7 @@ describe('online game result persistence', () => {
     mockedCreateServerClient.mockResolvedValue({
       auth: {
         getUser: jest.fn().mockResolvedValue({
-          data: { user: { id: whitePlayerId } },
+          data: { user: { id: whitePlayerId, email_confirmed_at: '2026-01-01T00:00:00Z' } },
           error: null,
         }),
       },
@@ -156,7 +189,7 @@ describe('online game result persistence', () => {
 
   it('uses the atomic database operation to save a checkmate and rating result', async () => {
     const request = {
-      json: async () => ({ action: 'move', move: 'Qxf7#' }),
+      json: async () => ({ action: 'move', move: 'Qxf7#', p_actor_id: blackPlayerId }),
     } as NextRequest;
 
     const response = await POST(request, { params: Promise.resolve({ gameId }) });
@@ -180,13 +213,32 @@ describe('online game result persistence', () => {
   });
 
   it('rejects a user who is not a participant before calling the database operation', async () => {
+    const gameQuery = {
+      select: jest.fn(),
+      eq: jest.fn(),
+      maybeSingle: jest.fn().mockResolvedValue({
+        data: {
+          id: gameId,
+          white_player_id: whitePlayerId,
+          black_player_id: blackPlayerId,
+          status: 'in_progress',
+          result: 'in_progress',
+          moves: checkmatePrelude,
+          fen: getCheckmatePosition().fen,
+        },
+        error: null,
+      }),
+    };
+    gameQuery.select.mockReturnValue(gameQuery);
+    gameQuery.eq.mockReturnValue(gameQuery);
     mockedCreateServerClient.mockResolvedValue({
       auth: {
         getUser: jest.fn<Promise<unknown>, []>().mockResolvedValue({
-          data: { user: { id: '00000000-0000-4000-8000-000000000004' } },
+          data: { user: { id: '00000000-0000-4000-8000-000000000004', email_confirmed_at: '2026-01-01T00:00:00Z' } },
           error: null,
         }),
       },
+      from: jest.fn(() => gameQuery),
     });
     const request = {
       json: async () => ({ action: 'move', move: 'Qxf7#' }),
@@ -196,6 +248,7 @@ describe('online game result persistence', () => {
 
     expect(response.status).toBe(403);
     expect(rpc).not.toHaveBeenCalled();
+    expect(mockedCreateAdminClient).not.toHaveBeenCalled();
   });
 
   it('records resignation through the same atomic result operation', async () => {
@@ -227,6 +280,6 @@ describe('online game result persistence', () => {
     const payload = await response.json();
 
     expect(response.status).toBe(503);
-    expect(payload.error).toContain('Apply the latest sql/fix_matchmaking_and_seed_puzzles.sql');
+    expect(payload.error).toContain('Apply the reviewed staging migrations');
   });
 });

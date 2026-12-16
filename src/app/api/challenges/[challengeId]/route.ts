@@ -15,7 +15,7 @@ function isMissingChallengeMigration(error: { code?: string } | null) {
 async function getAuthenticatedClient(): Promise<AuthenticatedClient> {
   const supabase = await createServerClient();
   const { data: { user }, error } = await supabase.auth.getUser();
-  return error || !user
+  return error || !user?.email_confirmed_at
     ? { response: NextResponse.json({ error: 'Authentication required' }, { status: 401 }) }
     : { supabase };
 }

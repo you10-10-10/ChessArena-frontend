@@ -75,6 +75,15 @@ BEGIN
     RAISE EXCEPTION 'Authentication required';
   END IF;
 
+  IF NOT EXISTS (
+    SELECT 1
+    FROM public.profiles
+    WHERE id = requesting_user
+  ) THEN
+    RAISE EXCEPTION 'Your player profile is missing. Apply sql/fix_matchmaking_and_seed_puzzles.sql to sync existing accounts.'
+      USING ERRCODE = '55000';
+  END IF;
+
   IF p_recipient_username IS NULL OR BTRIM(p_recipient_username) = '' THEN
     RAISE EXCEPTION 'Enter a valid username to invite';
   END IF;
@@ -279,7 +288,7 @@ BEGIN
     time_control, status, result
   )
   VALUES (
-    white_id, black_id, COALESCE(white_rating_val, 1200), COALESCE(black_rating_val, 1200),
+    white_id, black_id, COALESCE(white_rating_val, 200), COALESCE(black_rating_val, 200),
     invitation.time_control, 'in_progress', 'in_progress'
   )
   RETURNING id INTO new_game_id;

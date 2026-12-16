@@ -1,0 +1,4965 @@
+{
+  "schema_version": 1,
+  "source_snapshot": {
+    "url": "https://database.lichess.org/lichess_db_puzzle.csv.zst",
+    "etag": "\"6b0f3441-128994a6\"",
+    "lastModified": "Tue, 01 Dec 2026 20:55:29 GMT",
+    "sha256": "5ca83388981ff2f480ebc2e18f532bef820ec89312ec0583cd5c19a9d52ef12a",
+    "rowsRead": 6217718,
+    "candidatesRejectedByFilters": 3566293,
+    "sampledCandidateCounts": {
+      "Easy": 1000,
+      "Medium": 1000,
+      "Hard": 1000,
+      "Expert": 1000
+    }
+  },
+  "validation": {
+    "engine": "Stockfish 19.0.1 single-threaded",
+    "engine_depth": 16,
+    "lichess_source_note": "Source database states solver moves are only-moves; mate-in-one puzzles are excluded."
+  },
+  "puzzles": [
+    {
+      "id": "dedac589-e6b5-50fb-b343-448c8da4c963",
+      "fen": "3Q1nk1/6p1/1P6/3bP3/P2P3p/1q2bP1P/5BP1/R5K1 b - - 0 37",
+      "solution_moves": [
+        "Bxf2+",
+        "Kxf2",
+        "Qb2+"
+      ],
+      "solution_uci": [
+        "e3f2",
+        "g1f2",
+        "b3b2"
+      ],
+      "rating": 1081,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "advantage",
+        "attraction",
+        "master",
+        "middlegame",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme attraction. Its principal line is Bxf2+ Kxf2 Qb2+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "2PCSd",
+      "source_url": "https://lichess.org/training/2PCSd",
+      "source_game_url": "https://lichess.org/game/a34rzrCV#73",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle 2PCSd (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "e3f2",
+        "score_cp": 474,
+        "mate": null
+      },
+      "positionIdentity": "3Q1nk1/6p1/1P6/3bP3/P2P3p/1q2bP1P/5BP1/R5K1 b - -",
+      "primaryTheme": "attraction",
+      "popularity": 98,
+      "plays": 643,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:32:34.485Z"
+    },
+    {
+      "id": "456dc09e-2b2c-56ae-90d2-9de63aea70f6",
+      "fen": "6r1/5p1k/p1Qp1q1p/1pp1pP2/6RP/2PP4/PP3P2/3B3K b - - 0 30",
+      "solution_moves": [
+        "Rxg4",
+        "Bxg4",
+        "Qxh4+"
+      ],
+      "solution_uci": [
+        "g8g4",
+        "d1g4",
+        "f6h4"
+      ],
+      "rating": 1126,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "advantage",
+        "capturingDefender",
+        "endgame",
+        "kingsideAttack",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme capturing defender. Its principal line is Rxg4 Bxg4 Qxh4+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "DLqJs",
+      "source_url": "https://lichess.org/training/DLqJs",
+      "source_game_url": "https://lichess.org/game/gc5y4xOU#59",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle DLqJs (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "g8g4",
+        "score_cp": 333,
+        "mate": null
+      },
+      "positionIdentity": "6r1/5p1k/p1Qp1q1p/1pp1pP2/6RP/2PP4/PP3P2/3B3K b - -",
+      "primaryTheme": "capturingDefender",
+      "popularity": 93,
+      "plays": 1081,
+      "rating_deviation": 79,
+      "verified_at": "2026-12-12T16:32:35.281Z"
+    },
+    {
+      "id": "1ec170cc-fc46-5fb9-8f81-fd77af3e041b",
+      "fen": "5rk1/1r2b1pp/1p2q1n1/p1p1p3/P1P2p2/2NP2PP/1PQN1P1K/1R2R3 b - - 1 25",
+      "solution_moves": [
+        "fxg3+",
+        "fxg3",
+        "Rf2+"
+      ],
+      "solution_uci": [
+        "f4g3",
+        "f2g3",
+        "f8f2"
+      ],
+      "rating": 1119,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "clearance",
+        "crushing",
+        "middlegame",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme clearance. Its principal line is fxg3+ fxg3 Rf2+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "s3tgf",
+      "source_url": "https://lichess.org/training/s3tgf",
+      "source_game_url": "https://lichess.org/game/5IHA1m2i#49",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle s3tgf (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "f4g3",
+        "score_cp": 644,
+        "mate": null
+      },
+      "positionIdentity": "5rk1/1r2b1pp/1p2q1n1/p1p1p3/P1P2p2/2NP2PP/1PQN1P1K/1R2R3 b - -",
+      "primaryTheme": "clearance",
+      "popularity": 89,
+      "plays": 118,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:32:38.682Z"
+    },
+    {
+      "id": "2def647a-85ba-50f1-87eb-9ab36cbaef59",
+      "fen": "8/5p2/1n2p1p1/1kNpP1Pp/3P4/2K3P1/5P2/8 b - - 13 54",
+      "solution_moves": [
+        "Na4+",
+        "Nxa4",
+        "Kxa4",
+        "Kb2",
+        "Kb4"
+      ],
+      "solution_uci": [
+        "b6a4",
+        "c5a4",
+        "b5a4",
+        "c3b2",
+        "a4b4"
+      ],
+      "rating": 1039,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "crushing",
+        "defensiveMove",
+        "endgame",
+        "knightEndgame",
+        "long"
+      ],
+      "explanation": "The source classifies this position with the theme defensive move. Its principal line is Na4+ Nxa4 Kxa4 Kb2 Kb4. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "UzPLn",
+      "source_url": "https://lichess.org/training/UzPLn",
+      "source_game_url": "https://lichess.org/game/B2v2ltAw#107",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle UzPLn (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "b6a4",
+        "score_cp": 557,
+        "mate": null
+      },
+      "positionIdentity": "8/5p2/1n2p1p1/1kNpP1Pp/3P4/2K3P1/5P2/8 b - -",
+      "primaryTheme": "defensiveMove",
+      "popularity": 100,
+      "plays": 971,
+      "rating_deviation": 78,
+      "verified_at": "2026-12-12T16:32:39.510Z"
+    },
+    {
+      "id": "e3ae7b97-660e-568d-946e-5d6304d27e0f",
+      "fen": "r1b3k1/3p1r1p/p1n1pppB/1pq5/6Q1/8/PPB2PPP/R4RK1 w - - 0 21",
+      "solution_moves": [
+        "Bxg6",
+        "hxg6",
+        "Qxg6+",
+        "Kh8",
+        "Qxf7"
+      ],
+      "solution_uci": [
+        "c2g6",
+        "h7g6",
+        "g4g6",
+        "g8h8",
+        "g6f7"
+      ],
+      "rating": 1140,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "advantage",
+        "deflection",
+        "kingsideAttack",
+        "long",
+        "middlegame"
+      ],
+      "explanation": "The source classifies this position with the theme deflection. Its principal line is Bxg6 hxg6 Qxg6+ Kh8 Qxf7. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "Z6xfO",
+      "source_url": "https://lichess.org/training/Z6xfO",
+      "source_game_url": "https://lichess.org/game/fwqsyTeN/black#40",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle Z6xfO (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "c2g6",
+        "score_cp": 656,
+        "mate": null
+      },
+      "positionIdentity": "r1b3k1/3p1r1p/p1n1pppB/1pq5/6Q1/8/PPB2PPP/R4RK1 w - -",
+      "primaryTheme": "deflection",
+      "popularity": 100,
+      "plays": 1451,
+      "rating_deviation": 77,
+      "verified_at": "2026-12-12T16:32:40.900Z"
+    },
+    {
+      "id": "fa144344-728f-549b-959a-67ea5e69f958",
+      "fen": "rn1qk1nr/ppp2p1p/8/3b4/2BQ4/8/PPP3PP/RNB2R1K b kq - 0 11",
+      "solution_moves": [
+        "Bxg2+",
+        "Kxg2",
+        "Qxd4"
+      ],
+      "solution_uci": [
+        "d5g2",
+        "h1g2",
+        "d8d4"
+      ],
+      "rating": 938,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "advantage",
+        "discoveredAttack",
+        "kingsideAttack",
+        "opening",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme discovered attack. Its principal line is Bxg2+ Kxg2 Qxd4. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "y495V",
+      "source_url": "https://lichess.org/training/y495V",
+      "source_game_url": "https://lichess.org/game/nMWrP2Y9#21",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle y495V (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "d5g2",
+        "score_cp": 603,
+        "mate": null
+      },
+      "positionIdentity": "rn1qk1nr/ppp2p1p/8/3b4/2BQ4/8/PPP3PP/RNB2R1K b kq -",
+      "primaryTheme": "discoveredAttack",
+      "popularity": 100,
+      "plays": 1538,
+      "rating_deviation": 77,
+      "verified_at": "2026-12-12T16:33:08.821Z"
+    },
+    {
+      "id": "8432b044-fa79-5de4-abf1-f6d0831c505b",
+      "fen": "r4rk1/pp1q3p/3p2P1/2pP4/8/3B4/PP3n2/1R1QK1R1 w - - 2 30",
+      "solution_moves": [
+        "gxh7+",
+        "Kh8",
+        "Rg8+"
+      ],
+      "solution_uci": [
+        "g6h7",
+        "g8h8",
+        "g1g8"
+      ],
+      "rating": 1086,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "advancedPawn",
+        "advantage",
+        "discoveredCheck",
+        "doubleCheck",
+        "middlegame",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme double check. Its principal line is gxh7+ Kh8 Rg8+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "LShDf",
+      "source_url": "https://lichess.org/training/LShDf",
+      "source_game_url": "https://lichess.org/game/vJEZwRF2/black#58",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle LShDf (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "g6h7",
+        "score_cp": 431,
+        "mate": null
+      },
+      "positionIdentity": "r4rk1/pp1q3p/3p2P1/2pP4/8/3B4/PP3n2/1R1QK1R1 w - -",
+      "primaryTheme": "doubleCheck",
+      "popularity": 89,
+      "plays": 927,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:33:10.538Z"
+    },
+    {
+      "id": "0e17e795-d5ec-58c0-bdba-bea26ce2ea0d",
+      "fen": "8/p5pp/k2p4/2p5/PQ2P3/1P1q3P/6P1/5rRK w - - 0 31",
+      "solution_moves": [
+        "Qb5+",
+        "Qxb5",
+        "axb5+",
+        "Kxb5",
+        "Rxf1"
+      ],
+      "solution_uci": [
+        "b4b5",
+        "d3b5",
+        "a4b5",
+        "a6b5",
+        "g1f1"
+      ],
+      "rating": 1007,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "crushing",
+        "endgame",
+        "exposedKing",
+        "long"
+      ],
+      "explanation": "The source classifies this position with the theme exposed king. Its principal line is Qb5+ Qxb5 axb5+ Kxb5 Rxf1. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "713VY",
+      "source_url": "https://lichess.org/training/713VY",
+      "source_game_url": "https://lichess.org/game/W0HeU1sD/black#60",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle 713VY (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "b4b5",
+        "score_cp": 669,
+        "mate": null
+      },
+      "positionIdentity": "8/p5pp/k2p4/2p5/PQ2P3/1P1q3P/6P1/5rRK w - -",
+      "primaryTheme": "exposedKing",
+      "popularity": 100,
+      "plays": 511,
+      "rating_deviation": 77,
+      "verified_at": "2026-12-12T16:33:10.711Z"
+    },
+    {
+      "id": "7f518644-89e8-59d0-a0e6-0b3431895f67",
+      "fen": "r2qk2r/p4ppp/b2bp3/2ppn3/8/2P2P2/PP2NBPP/RN1Q1RK1 w kq - 2 13",
+      "solution_moves": [
+        "Qa4+",
+        "Qd7",
+        "Qxa6"
+      ],
+      "solution_uci": [
+        "d1a4",
+        "d8d7",
+        "a4a6"
+      ],
+      "rating": 986,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "advantage",
+        "fork",
+        "opening",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme fork. Its principal line is Qa4+ Qd7 Qxa6. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "9eMnz",
+      "source_url": "https://lichess.org/training/9eMnz",
+      "source_game_url": "https://lichess.org/game/suhgfgd3/black#24",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle 9eMnz (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "d1a4",
+        "score_cp": 281,
+        "mate": null
+      },
+      "positionIdentity": "r2qk2r/p4ppp/b2bp3/2ppn3/8/2P2P2/PP2NBPP/RN1Q1RK1 w kq -",
+      "primaryTheme": "fork",
+      "popularity": 100,
+      "plays": 1567,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:33:13.586Z"
+    },
+    {
+      "id": "04e91058-3f74-59b9-ac6b-39622ab9a638",
+      "fen": "r1b1k1r1/1pq1bpp1/pn1p1n1B/2pPpP2/2P1P3/2N3R1/PPQ1B1PP/R4NK1 b q - 0 17",
+      "solution_moves": [
+        "gxh6",
+        "Rxg8+",
+        "Nxg8"
+      ],
+      "solution_uci": [
+        "g7h6",
+        "g3g8",
+        "f6g8"
+      ],
+      "rating": 934,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "advantage",
+        "hangingPiece",
+        "middlegame",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme hanging piece. Its principal line is gxh6 Rxg8+ Nxg8. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "7n0g7",
+      "source_url": "https://lichess.org/training/7n0g7",
+      "source_game_url": "https://lichess.org/game/04V8LqTf#33",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle 7n0g7 (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "g7h6",
+        "score_cp": 355,
+        "mate": null
+      },
+      "positionIdentity": "r1b1k1r1/1pq1bpp1/pn1p1n1B/2pPpP2/2P1P3/2N3R1/PPQ1B1PP/R4NK1 b q -",
+      "primaryTheme": "hangingPiece",
+      "popularity": 100,
+      "plays": 749,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:33:13.997Z"
+    },
+    {
+      "id": "66d1c9fb-c222-561f-b541-a7bab98e8269",
+      "fen": "1r5r/pp2k3/n1p1q2p/2b2p2/2P1pp2/P1Q3P1/4PPBP/3R1RK1 w - - 3 22",
+      "solution_moves": [
+        "Qg7+",
+        "Ke8",
+        "Qxh8+"
+      ],
+      "solution_uci": [
+        "c3g7",
+        "e7e8",
+        "g7h8"
+      ],
+      "rating": 1034,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "advantage",
+        "interference",
+        "middlegame",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme interference. Its principal line is Qg7+ Ke8 Qxh8+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "CQ7Gq",
+      "source_url": "https://lichess.org/training/CQ7Gq",
+      "source_game_url": "https://lichess.org/game/9N5T4RU3/black#42",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle CQ7Gq (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "c3g7",
+        "score_cp": 520,
+        "mate": null
+      },
+      "positionIdentity": "1r5r/pp2k3/n1p1q2p/2b2p2/2P1pp2/P1Q3P1/4PPBP/3R1RK1 w - -",
+      "primaryTheme": "interference",
+      "popularity": 94,
+      "plays": 2930,
+      "rating_deviation": 81,
+      "verified_at": "2026-12-12T16:33:14.175Z"
+    },
+    {
+      "id": "9c69428a-e6ea-5b09-add3-115855633124",
+      "fen": "5q2/pp4k1/2p1Q2p/4N1p1/4P3/P1Pn2K1/BP4P1/8 b - - 0 31",
+      "solution_moves": [
+        "Qf4+",
+        "Kh3",
+        "Qh4#"
+      ],
+      "solution_uci": [
+        "f8f4",
+        "g3h3",
+        "f4h4"
+      ],
+      "rating": 1199,
+      "category": "Checkmate",
+      "difficulty": "Easy",
+      "themes": [
+        "endgame",
+        "mate",
+        "mateIn2",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the themes mate, mate in 2. Its principal line is Qf4+ Kh3 Qh4#. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "Dd3Pa",
+      "source_url": "https://lichess.org/training/Dd3Pa",
+      "source_game_url": "https://lichess.org/game/xDCKONRw#61",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle Dd3Pa (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "f8f4",
+        "score_cp": null,
+        "mate": 2
+      },
+      "positionIdentity": "5q2/pp4k1/2p1Q2p/4N1p1/4P3/P1Pn2K1/BP4P1/8 b - -",
+      "primaryTheme": "mate",
+      "popularity": 100,
+      "plays": 2408,
+      "rating_deviation": 77,
+      "verified_at": "2026-12-12T16:33:14.184Z"
+    },
+    {
+      "id": "fd7392dd-a4b7-5b6e-8bb7-fd20f4dc2a4d",
+      "fen": "2r1kbnr/p2bpppp/8/q7/4P3/8/PP1BQPPP/RN2K1NR b KQk - 6 13",
+      "solution_moves": [
+        "Rc1+",
+        "Qd1",
+        "Rxd1+"
+      ],
+      "solution_uci": [
+        "c8c1",
+        "e2d1",
+        "c1d1"
+      ],
+      "rating": 971,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "advantage",
+        "opening",
+        "pin",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme pin. Its principal line is Rc1+ Qd1 Rxd1+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "H0WGH",
+      "source_url": "https://lichess.org/training/H0WGH",
+      "source_game_url": "https://lichess.org/game/JE1LsHfr#25",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle H0WGH (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "c8c1",
+        "score_cp": 737,
+        "mate": null
+      },
+      "positionIdentity": "2r1kbnr/p2bpppp/8/q7/4P3/8/PP1BQPPP/RN2K1NR b KQk -",
+      "primaryTheme": "pin",
+      "popularity": 100,
+      "plays": 1043,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:33:14.394Z"
+    },
+    {
+      "id": "d31c551f-7ae0-5c26-bbcb-aa5892a8feb1",
+      "fen": "8/1R6/3k2p1/P2p1p1p/5P1P/2p3P1/6K1/8 b - - 3 44",
+      "solution_moves": [
+        "c2",
+        "a6",
+        "c1=Q"
+      ],
+      "solution_uci": [
+        "c3c2",
+        "a5a6",
+        "c2c1q"
+      ],
+      "rating": 770,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "advancedPawn",
+        "advantage",
+        "endgame",
+        "promotion",
+        "rookEndgame",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme promotion. Its principal line is c2 a6 c1=Q. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "fdU8T",
+      "source_url": "https://lichess.org/training/fdU8T",
+      "source_game_url": "https://lichess.org/game/UquJV7RI#87",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle fdU8T (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "c3c2",
+        "score_cp": 604,
+        "mate": null
+      },
+      "positionIdentity": "8/1R6/3k2p1/P2p1p1p/5P1P/2p3P1/6K1/8 b - -",
+      "primaryTheme": "promotion",
+      "popularity": 100,
+      "plays": 597,
+      "rating_deviation": 78,
+      "verified_at": "2026-12-12T16:33:14.756Z"
+    },
+    {
+      "id": "a5bd5ca3-76f7-5324-9590-456538807353",
+      "fen": "8/8/2k5/p5p1/P1pPpbPp/2P1B2P/4K3/8 w - - 1 40",
+      "solution_moves": [
+        "Bxf4",
+        "gxf4",
+        "g5",
+        "Kd5",
+        "g6"
+      ],
+      "solution_uci": [
+        "e3f4",
+        "g5f4",
+        "g4g5",
+        "c6d5",
+        "g5g6"
+      ],
+      "rating": 1181,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "bishopEndgame",
+        "crushing",
+        "endgame",
+        "long",
+        "quietMove"
+      ],
+      "explanation": "The source classifies this position with the theme quiet move. Its principal line is Bxf4 gxf4 g5 Kd5 g6. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "oHxgk",
+      "source_url": "https://lichess.org/training/oHxgk",
+      "source_game_url": "https://lichess.org/game/B6b4kSfo/black#78",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle oHxgk (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "e3f4",
+        "score_cp": 614,
+        "mate": null
+      },
+      "positionIdentity": "8/8/2k5/p5p1/P1pPpbPp/2P1B2P/4K3/8 w - -",
+      "primaryTheme": "quietMove",
+      "popularity": 100,
+      "plays": 249,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:33:14.892Z"
+    },
+    {
+      "id": "bc4909b8-22d1-5429-a827-75d9466f2f86",
+      "fen": "Bk4r1/3nbp2/pp2p2p/4P1r1/P1PP4/5QPq/1B5P/1R2R1K1 b - - 2 30",
+      "solution_moves": [
+        "Rxg3+",
+        "hxg3",
+        "Rxg3+"
+      ],
+      "solution_uci": [
+        "g5g3",
+        "h2g3",
+        "g8g3"
+      ],
+      "rating": 1173,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "advantage",
+        "kingsideAttack",
+        "middlegame",
+        "sacrifice",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme sacrifice. Its principal line is Rxg3+ hxg3 Rxg3+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "knoa7",
+      "source_url": "https://lichess.org/training/knoa7",
+      "source_game_url": "https://lichess.org/game/xc3uLQd0#59",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle knoa7 (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "g5g3",
+        "score_cp": 416,
+        "mate": null
+      },
+      "positionIdentity": "Bk4r1/3nbp2/pp2p2p/4P1r1/P1PP4/5QPq/1B5P/1R2R1K1 b - -",
+      "primaryTheme": "sacrifice",
+      "popularity": 100,
+      "plays": 229,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:33:16.102Z"
+    },
+    {
+      "id": "f93fb273-b3c2-5e1c-84c3-c96d13a65506",
+      "fen": "6r1/3k1p2/R1p1p2p/2P1P3/1PP2b2/5P2/5P1P/7K w - - 1 31",
+      "solution_moves": [
+        "Ra7+",
+        "Kd8",
+        "Ra8+",
+        "Kc7",
+        "Rxg8"
+      ],
+      "solution_uci": [
+        "a6a7",
+        "d7d8",
+        "a7a8",
+        "d8c7",
+        "a8g8"
+      ],
+      "rating": 968,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "advantage",
+        "endgame",
+        "long",
+        "skewer"
+      ],
+      "explanation": "The source classifies this position with the theme skewer. Its principal line is Ra7+ Kd8 Ra8+ Kc7 Rxg8. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "zinlL",
+      "source_url": "https://lichess.org/training/zinlL",
+      "source_game_url": "https://lichess.org/game/NALPj4we/black#60",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle zinlL (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "a6a7",
+        "score_cp": 617,
+        "mate": null
+      },
+      "positionIdentity": "6r1/3k1p2/R1p1p2p/2P1P3/1PP2b2/5P2/5P1P/7K w - -",
+      "primaryTheme": "skewer",
+      "popularity": 100,
+      "plays": 2092,
+      "rating_deviation": 78,
+      "verified_at": "2026-12-12T16:33:16.359Z"
+    },
+    {
+      "id": "f186edc2-08bc-5316-9058-db4cc09e62f3",
+      "fen": "8/5b2/8/8/1Pp5/1kPp4/3K4/1N6 b - - 14 91",
+      "solution_moves": [
+        "Kb2",
+        "Na3",
+        "Kxa3"
+      ],
+      "solution_uci": [
+        "b3b2",
+        "b1a3",
+        "b2a3"
+      ],
+      "rating": 1008,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "crushing",
+        "endgame",
+        "short",
+        "trappedPiece"
+      ],
+      "explanation": "The source classifies this position with the theme trapped piece. Its principal line is Kb2 Na3 Kxa3. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "Gsqmu",
+      "source_url": "https://lichess.org/training/Gsqmu",
+      "source_game_url": "https://lichess.org/game/vpizqgQO#181",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle Gsqmu (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "b3b2",
+        "score_cp": 731,
+        "mate": null
+      },
+      "positionIdentity": "8/5b2/8/8/1Pp5/1kPp4/3K4/1N6 b - -",
+      "primaryTheme": "trappedPiece",
+      "popularity": 93,
+      "plays": 971,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:33:16.442Z"
+    },
+    {
+      "id": "4dc850d5-75e1-58dc-8588-f9cadf7acdc2",
+      "fen": "1kb5/p7/1p1p4/1PqPp3/2P1Pr2/4Q1Np/5P1K/2R3R1 b - - 4 41",
+      "solution_moves": [
+        "Rxf2+",
+        "Qxf2",
+        "Qxf2+"
+      ],
+      "solution_uci": [
+        "f4f2",
+        "e3f2",
+        "c5f2"
+      ],
+      "rating": 1149,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "crushing",
+        "middlegame",
+        "short",
+        "xRayAttack"
+      ],
+      "explanation": "The source classifies this position with the theme x ray attack. Its principal line is Rxf2+ Qxf2 Qxf2+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "re20X",
+      "source_url": "https://lichess.org/training/re20X",
+      "source_game_url": "https://lichess.org/game/HJX6UwQa#81",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle re20X (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "f4f2",
+        "score_cp": 763,
+        "mate": null
+      },
+      "positionIdentity": "1kb5/p7/1p1p4/1PqPp3/2P1Pr2/4Q1Np/5P1K/2R3R1 b - -",
+      "primaryTheme": "xRayAttack",
+      "popularity": 82,
+      "plays": 351,
+      "rating_deviation": 81,
+      "verified_at": "2026-12-12T16:33:19.685Z"
+    },
+    {
+      "id": "475ed28f-c954-565e-adc9-eddbefa2dd85",
+      "fen": "8/8/6pp/1p1k2p1/1P3P2/3K2PP/8/8 b - - 0 42",
+      "solution_moves": [
+        "gxf4",
+        "gxf4",
+        "g5",
+        "fxg5",
+        "hxg5"
+      ],
+      "solution_uci": [
+        "g5f4",
+        "g3f4",
+        "g6g5",
+        "f4g5",
+        "h6g5"
+      ],
+      "rating": 903,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "crushing",
+        "endgame",
+        "long",
+        "pawnEndgame",
+        "zugzwang"
+      ],
+      "explanation": "The source classifies this position with the theme zugzwang. Its principal line is gxf4 gxf4 g5 fxg5 hxg5. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "15Wt4",
+      "source_url": "https://lichess.org/training/15Wt4",
+      "source_game_url": "https://lichess.org/game/lOhp3NJd#83",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle 15Wt4 (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "g5f4",
+        "score_cp": 453,
+        "mate": null
+      },
+      "positionIdentity": "8/8/6pp/1p1k2p1/1P3P2/3K2PP/8/8 b - -",
+      "primaryTheme": "zugzwang",
+      "popularity": 97,
+      "plays": 490,
+      "rating_deviation": 82,
+      "verified_at": "2026-12-12T16:33:20.000Z"
+    },
+    {
+      "id": "b12cf94b-76db-51e1-9b30-58610594795d",
+      "fen": "2r2k2/6p1/2N1p1Pp/3p1p1P/3P4/7R/5r2/2RK4 b - - 1 31",
+      "solution_moves": [
+        "Rf1+",
+        "Kd2",
+        "Rxc1",
+        "Kxc1",
+        "Rxc6+"
+      ],
+      "solution_uci": [
+        "f2f1",
+        "d1d2",
+        "f1c1",
+        "d2c1",
+        "c8c6"
+      ],
+      "rating": 1053,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "attraction",
+        "capturingDefender",
+        "crushing",
+        "endgame",
+        "long"
+      ],
+      "explanation": "The source classifies this position with the themes attraction, capturing defender. Its principal line is Rf1+ Kd2 Rxc1 Kxc1 Rxc6+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "qIAvp",
+      "source_url": "https://lichess.org/training/qIAvp",
+      "source_game_url": "https://lichess.org/game/iB1WOlQA#61",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle qIAvp (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "f2f1",
+        "score_cp": 533,
+        "mate": null
+      },
+      "positionIdentity": "2r2k2/6p1/2N1p1Pp/3p1p1P/3P4/7R/5r2/2RK4 b - -",
+      "primaryTheme": "attraction",
+      "popularity": 97,
+      "plays": 1946,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:33:20.429Z"
+    },
+    {
+      "id": "279078c5-0a59-53db-840d-2038704c80b4",
+      "fen": "8/8/8/8/5kpK/6P1/8/8 b - - 0 51",
+      "solution_moves": [
+        "Kf3",
+        "Kg5",
+        "Kxg3"
+      ],
+      "solution_uci": [
+        "f4f3",
+        "h4g5",
+        "f3g3"
+      ],
+      "rating": 792,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "crushing",
+        "defensiveMove",
+        "endgame",
+        "pawnEndgame",
+        "short",
+        "zugzwang"
+      ],
+      "explanation": "The source classifies this position with the themes defensive move, zugzwang. Its principal line is Kf3 Kg5 Kxg3. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "YsEw8",
+      "source_url": "https://lichess.org/training/YsEw8",
+      "source_game_url": "https://lichess.org/game/b03A9x6V#101",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle YsEw8 (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "f4f3",
+        "score_cp": 674,
+        "mate": null
+      },
+      "positionIdentity": "8/8/8/8/5kpK/6P1/8/8 b - -",
+      "primaryTheme": "defensiveMove",
+      "popularity": 100,
+      "plays": 577,
+      "rating_deviation": 79,
+      "verified_at": "2026-12-12T16:33:20.808Z"
+    },
+    {
+      "id": "120d31c1-437a-5c08-9708-88bfbf513bcb",
+      "fen": "k6r/1p6/p5p1/5p2/8/P1R5/KP6/6Qq w - - 3 43",
+      "solution_moves": [
+        "Rc8+",
+        "Rxc8",
+        "Qxh1"
+      ],
+      "solution_uci": [
+        "c3c8",
+        "h8c8",
+        "g1h1"
+      ],
+      "rating": 1040,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "advantage",
+        "deflection",
+        "endgame",
+        "master",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme deflection. Its principal line is Rc8+ Rxc8 Qxh1. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "nVU4r",
+      "source_url": "https://lichess.org/training/nVU4r",
+      "source_game_url": "https://lichess.org/game/z8XMpYrz/black#84",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle nVU4r (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "c3c8",
+        "score_cp": 512,
+        "mate": null
+      },
+      "positionIdentity": "k6r/1p6/p5p1/5p2/8/P1R5/KP6/6Qq w - -",
+      "primaryTheme": "deflection",
+      "popularity": 100,
+      "plays": 1044,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:33:21.769Z"
+    },
+    {
+      "id": "b6c84d08-6afb-564a-b72a-44f66f859b50",
+      "fen": "2r1k3/3nbpp1/4p3/7p/ppNPP2P/5PP1/PB2K3/2R5 w - - 3 33",
+      "solution_moves": [
+        "Nd6+",
+        "Bxd6",
+        "Rxc8+"
+      ],
+      "solution_uci": [
+        "c4d6",
+        "e7d6",
+        "c1c8"
+      ],
+      "rating": 745,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "advantage",
+        "discoveredAttack",
+        "endgame",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme discovered attack. Its principal line is Nd6+ Bxd6 Rxc8+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "ytNXa",
+      "source_url": "https://lichess.org/training/ytNXa",
+      "source_game_url": "https://lichess.org/game/0zKBlGkX/black#64",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle ytNXa (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "c4d6",
+        "score_cp": 607,
+        "mate": null
+      },
+      "positionIdentity": "2r1k3/3nbpp1/4p3/7p/ppNPP2P/5PP1/PB2K3/2R5 w - -",
+      "primaryTheme": "discoveredAttack",
+      "popularity": 100,
+      "plays": 454,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:33:22.788Z"
+    },
+    {
+      "id": "af97adb1-351e-5331-a264-1e542ca29b2b",
+      "fen": "4rk2/7R/p1p1p1pP/K4p2/P7/8/6b1/8 w - - 1 42",
+      "solution_moves": [
+        "Rh8+",
+        "Ke7",
+        "Rxe8+",
+        "Kxe8",
+        "h7"
+      ],
+      "solution_uci": [
+        "h7h8",
+        "f8e7",
+        "h8e8",
+        "e7e8",
+        "h6h7"
+      ],
+      "rating": 950,
+      "category": "Tactical",
+      "difficulty": "Easy",
+      "themes": [
+        "advancedPawn",
+        "advantage",
+        "endgame",
+        "exposedKing",
+        "long"
+      ],
+      "explanation": "The source classifies this position with the theme exposed king. Its principal line is Rh8+ Ke7 Rxe8+ Kxe8 h7. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "sGU6P",
+      "source_url": "https://lichess.org/training/sGU6P",
+      "source_game_url": "https://lichess.org/game/YMGIv7WQ/black#82",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle sGU6P (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "h7h8",
+        "score_cp": 626,
+        "mate": null
+      },
+      "positionIdentity": "4rk2/7R/p1p1p1pP/K4p2/P7/8/6b1/8 w - -",
+      "primaryTheme": "exposedKing",
+      "popularity": 97,
+      "plays": 4987,
+      "rating_deviation": 78,
+      "verified_at": "2026-12-12T16:33:24.765Z"
+    },
+    {
+      "id": "5b965c91-a2ca-52b6-9d18-eb3388473601",
+      "fen": "7r/2p5/p4kp1/1pq2pr1/3Nb3/P5QP/1P4PK/3RR3 w - - 5 32",
+      "solution_moves": [
+        "Qxg5+",
+        "Kxg5",
+        "Ne6+"
+      ],
+      "solution_uci": [
+        "g3g5",
+        "f6g5",
+        "d4e6"
+      ],
+      "rating": 1506,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "advantage",
+        "attraction",
+        "middlegame",
+        "sacrifice",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the themes attraction, sacrifice. Its principal line is Qxg5+ Kxg5 Ne6+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "g7xaM",
+      "source_url": "https://lichess.org/training/g7xaM",
+      "source_game_url": "https://lichess.org/game/1Ips3JIg/black#62",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle g7xaM (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "g3g5",
+        "score_cp": 787,
+        "mate": null
+      },
+      "positionIdentity": "7r/2p5/p4kp1/1pq2pr1/3Nb3/P5QP/1P4PK/3RR3 w - -",
+      "primaryTheme": "attraction",
+      "popularity": 98,
+      "plays": 3873,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:33:28.861Z"
+    },
+    {
+      "id": "74b24dba-cad0-516f-8899-c613de9b3ad5",
+      "fen": "2kr3r/pp3bpp/2np4/4p1N1/5qP1/7P/1PPQ1P2/2KR2R1 w - - 0 21",
+      "solution_moves": [
+        "Qxf4",
+        "exf4",
+        "Nxf7"
+      ],
+      "solution_uci": [
+        "d2f4",
+        "e5f4",
+        "g5f7"
+      ],
+      "rating": 1309,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "advantage",
+        "capturingDefender",
+        "intermezzo",
+        "middlegame",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme capturing defender. Its principal line is Qxf4 exf4 Nxf7. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "VY7h9",
+      "source_url": "https://lichess.org/training/VY7h9",
+      "source_game_url": "https://lichess.org/game/pZOMttUw/black#40",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle VY7h9 (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "d2f4",
+        "score_cp": 360,
+        "mate": null
+      },
+      "positionIdentity": "2kr3r/pp3bpp/2np4/4p1N1/5qP1/7P/1PPQ1P2/2KR2R1 w - -",
+      "primaryTheme": "capturingDefender",
+      "popularity": 100,
+      "plays": 634,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:33:29.192Z"
+    },
+    {
+      "id": "d7425e2e-9557-5aea-939a-446dba4da5e1",
+      "fen": "r3kb1r/ppp1q2p/3pPnp1/3Np3/4P3/8/PPPP2PP/R1BQK2R b KQkq - 2 11",
+      "solution_moves": [
+        "Nxd5",
+        "exd5",
+        "Qh4+",
+        "g3",
+        "Qe4+"
+      ],
+      "solution_uci": [
+        "f6d5",
+        "e4d5",
+        "e7h4",
+        "g2g3",
+        "h4e4"
+      ],
+      "rating": 1289,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "advantage",
+        "clearance",
+        "long",
+        "middlegame"
+      ],
+      "explanation": "The source classifies this position with the theme clearance. Its principal line is Nxd5 exd5 Qh4+ g3 Qe4+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "dLc3N",
+      "source_url": "https://lichess.org/training/dLc3N",
+      "source_game_url": "https://lichess.org/game/dSTI61Pw#21",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle dLc3N (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "f6d5",
+        "score_cp": 334,
+        "mate": null
+      },
+      "positionIdentity": "r3kb1r/ppp1q2p/3pPnp1/3Np3/4P3/8/PPPP2PP/R1BQK2R b KQkq -",
+      "primaryTheme": "clearance",
+      "popularity": 98,
+      "plays": 3602,
+      "rating_deviation": 78,
+      "verified_at": "2026-12-12T16:33:30.524Z"
+    },
+    {
+      "id": "1570b5a2-92f0-5179-8aad-b4cf5a183e0c",
+      "fen": "8/8/1p6/k4p1p/P1P2Pp1/3K2P1/4p2P/8 w - - 0 45",
+      "solution_moves": [
+        "Kxe2",
+        "Kb4",
+        "Kd3",
+        "Kc5",
+        "Kc3"
+      ],
+      "solution_uci": [
+        "d3e2",
+        "a5b4",
+        "e2d3",
+        "b4c5",
+        "d3c3"
+      ],
+      "rating": 1292,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "crushing",
+        "defensiveMove",
+        "endgame",
+        "long",
+        "pawnEndgame"
+      ],
+      "explanation": "The source classifies this position with the theme defensive move. Its principal line is Kxe2 Kb4 Kd3 Kc5 Kc3. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "SxpUA",
+      "source_url": "https://lichess.org/training/SxpUA",
+      "source_game_url": "https://lichess.org/game/0N6wxj3U/black#88",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle SxpUA (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "d3e2",
+        "score_cp": 550,
+        "mate": null
+      },
+      "positionIdentity": "8/8/1p6/k4p1p/P1P2Pp1/3K2P1/4p2P/8 w - -",
+      "primaryTheme": "defensiveMove",
+      "popularity": 100,
+      "plays": 1193,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:33:30.968Z"
+    },
+    {
+      "id": "eb01fd4b-5345-5160-a314-3f406cc3b818",
+      "fen": "5rk1/4rb1R/p1p3p1/P1Pp4/3P2q1/5Nb1/2QN4/5K1R w - - 2 32",
+      "solution_moves": [
+        "Rh8+",
+        "Kg7",
+        "R1h7+",
+        "Kf6",
+        "Rxf8"
+      ],
+      "solution_uci": [
+        "h7h8",
+        "g8g7",
+        "h1h7",
+        "g7f6",
+        "h8f8"
+      ],
+      "rating": 1275,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "crushing",
+        "deflection",
+        "exposedKing",
+        "long",
+        "middlegame"
+      ],
+      "explanation": "The source classifies this position with the themes deflection, exposed king. Its principal line is Rh8+ Kg7 R1h7+ Kf6 Rxf8. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "tWLBr",
+      "source_url": "https://lichess.org/training/tWLBr",
+      "source_game_url": "https://lichess.org/game/8lVPcKzR/black#62",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle tWLBr (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "h7h8",
+        "score_cp": 653,
+        "mate": null
+      },
+      "positionIdentity": "5rk1/4rb1R/p1p3p1/P1Pp4/3P2q1/5Nb1/2QN4/5K1R w - -",
+      "primaryTheme": "deflection",
+      "popularity": 100,
+      "plays": 1090,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:33:31.440Z"
+    },
+    {
+      "id": "1f9ca994-8490-5e37-9384-58ca8a1ed993",
+      "fen": "8/4kpQ1/4pNp1/p2p2P1/Pp1q4/1Pr5/2P5/1KR4r w - - 0 37",
+      "solution_moves": [
+        "Ng8+",
+        "Kd8",
+        "Qxd4",
+        "Rxc1+",
+        "Kxc1"
+      ],
+      "solution_uci": [
+        "f6g8",
+        "e7d8",
+        "g7d4",
+        "h1c1",
+        "b1c1"
+      ],
+      "rating": 1519,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "crushing",
+        "discoveredAttack",
+        "endgame",
+        "long"
+      ],
+      "explanation": "The source classifies this position with the theme discovered attack. Its principal line is Ng8+ Kd8 Qxd4 Rxc1+ Kxc1. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "uVkZR",
+      "source_url": "https://lichess.org/training/uVkZR",
+      "source_game_url": "https://lichess.org/game/zIxEXLSw/black#72",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle uVkZR (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "f6g8",
+        "score_cp": 798,
+        "mate": null
+      },
+      "positionIdentity": "8/4kpQ1/4pNp1/p2p2P1/Pp1q4/1Pr5/2P5/1KR4r w - -",
+      "primaryTheme": "discoveredAttack",
+      "popularity": 100,
+      "plays": 1366,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:33:31.804Z"
+    },
+    {
+      "id": "a8348473-458c-53b3-a416-304b16ea33bf",
+      "fen": "2kr3r/1pp1np1p/p5p1/1R6/Q1Pq4/3P1B1P/P4PP1/6K1 w - - 0 23",
+      "solution_moves": [
+        "Bxb7+",
+        "Kd7",
+        "Rd5+",
+        "Ke6",
+        "Rxd4"
+      ],
+      "solution_uci": [
+        "f3b7",
+        "c8d7",
+        "b5d5",
+        "d7e6",
+        "d5d4"
+      ],
+      "rating": 1247,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "advantage",
+        "discoveredCheck",
+        "doubleCheck",
+        "long",
+        "middlegame",
+        "queensideAttack"
+      ],
+      "explanation": "The source classifies this position with the theme double check. Its principal line is Bxb7+ Kd7 Rd5+ Ke6 Rxd4. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "DuxKm",
+      "source_url": "https://lichess.org/training/DuxKm",
+      "source_game_url": "https://lichess.org/game/NEm3p7wn/black#44",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle DuxKm (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "f3b7",
+        "score_cp": 475,
+        "mate": null
+      },
+      "positionIdentity": "2kr3r/1pp1np1p/p5p1/1R6/Q1Pq4/3P1B1P/P4PP1/6K1 w - -",
+      "primaryTheme": "doubleCheck",
+      "popularity": 95,
+      "plays": 3448,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:33:33.056Z"
+    },
+    {
+      "id": "a5cecab9-0fb8-5d83-aa11-f281bba29398",
+      "fen": "2rqkr2/pp2b1Qp/8/3N4/8/8/PP4PP/5RK1 w - - 1 21",
+      "solution_moves": [
+        "Rxf8+",
+        "Bxf8",
+        "Nf6+",
+        "Qxf6",
+        "Qxf6",
+        "Rc1+",
+        "Kf2"
+      ],
+      "solution_uci": [
+        "f1f8",
+        "e7f8",
+        "d5f6",
+        "d8f6",
+        "g7f6",
+        "c8c1",
+        "g1f2"
+      ],
+      "rating": 1492,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "advantage",
+        "exposedKing",
+        "middlegame",
+        "veryLong"
+      ],
+      "explanation": "The source classifies this position with the theme exposed king. Its principal line is Rxf8+ Bxf8 Nf6+ Qxf6 Qxf6 Rc1+ Kf2. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "xwCzp",
+      "source_url": "https://lichess.org/training/xwCzp",
+      "source_game_url": "https://lichess.org/game/OqkOroTi/black#40",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle xwCzp (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "f1f8",
+        "score_cp": 554,
+        "mate": null
+      },
+      "positionIdentity": "2rqkr2/pp2b1Qp/8/3N4/8/8/PP4PP/5RK1 w - -",
+      "primaryTheme": "exposedKing",
+      "popularity": 96,
+      "plays": 8879,
+      "rating_deviation": 77,
+      "verified_at": "2026-12-12T16:33:35.941Z"
+    },
+    {
+      "id": "efbd2f06-df3e-58e2-8cae-2d4c82bc0706",
+      "fen": "rn1q1rk1/ppp2ppp/8/3P4/2B5/2P2Q1P/PP3KP1/RNB5 b - - 0 12",
+      "solution_moves": [
+        "Qh4+",
+        "Kg1",
+        "Qxc4"
+      ],
+      "solution_uci": [
+        "d8h4",
+        "f2g1",
+        "h4c4"
+      ],
+      "rating": 1510,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "advantage",
+        "fork",
+        "middlegame",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme fork. Its principal line is Qh4+ Kg1 Qxc4. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "BmweX",
+      "source_url": "https://lichess.org/training/BmweX",
+      "source_game_url": "https://lichess.org/game/LZZUMItL#23",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle BmweX (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "d8h4",
+        "score_cp": 308,
+        "mate": null
+      },
+      "positionIdentity": "rn1q1rk1/ppp2ppp/8/3P4/2B5/2P2Q1P/PP3KP1/RNB5 b - -",
+      "primaryTheme": "fork",
+      "popularity": 100,
+      "plays": 2054,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:33:36.706Z"
+    },
+    {
+      "id": "2d326a3e-70e4-595d-8f64-7eadc86aa42d",
+      "fen": "8/5kp1/1p3p1p/2b1p3/2P5/1N5P/p1R2PPK/7r w - - 2 40",
+      "solution_moves": [
+        "Kxh1",
+        "a1=Q+",
+        "Nxa1"
+      ],
+      "solution_uci": [
+        "h2h1",
+        "a2a1q",
+        "b3a1"
+      ],
+      "rating": 1298,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "advantage",
+        "endgame",
+        "hangingPiece",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme hanging piece. Its principal line is Kxh1 a1=Q+ Nxa1. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "qv2pn",
+      "source_url": "https://lichess.org/training/qv2pn",
+      "source_game_url": "https://lichess.org/game/NykhAl3B/black#78",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle qv2pn (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "h2h1",
+        "score_cp": 682,
+        "mate": null
+      },
+      "positionIdentity": "8/5kp1/1p3p1p/2b1p3/2P5/1N5P/p1R2PPK/7r w - -",
+      "primaryTheme": "hangingPiece",
+      "popularity": 100,
+      "plays": 1192,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:33:37.527Z"
+    },
+    {
+      "id": "bfa21280-0032-5b23-823a-2a843324ca18",
+      "fen": "r1k4r/2p1n1p1/p3pp1p/NqPp4/1PbP2P1/P1K1PN1P/5P2/R2Q3R b - - 6 24",
+      "solution_moves": [
+        "Be2",
+        "Qb1",
+        "Bxf3"
+      ],
+      "solution_uci": [
+        "c4e2",
+        "d1b1",
+        "e2f3"
+      ],
+      "rating": 1555,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "advantage",
+        "interference",
+        "middlegame",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme interference. Its principal line is Be2 Qb1 Bxf3. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "fbPCW",
+      "source_url": "https://lichess.org/training/fbPCW",
+      "source_game_url": "https://lichess.org/game/0okSOJFY#47",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle fbPCW (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "c4e2",
+        "score_cp": 322,
+        "mate": null
+      },
+      "positionIdentity": "r1k4r/2p1n1p1/p3pp1p/NqPp4/1PbP2P1/P1K1PN1P/5P2/R2Q3R b - -",
+      "primaryTheme": "interference",
+      "popularity": 96,
+      "plays": 23750,
+      "rating_deviation": 78,
+      "verified_at": "2026-12-12T16:33:38.447Z"
+    },
+    {
+      "id": "7a062f27-7469-58ca-bac4-27e726c0cef9",
+      "fen": "6R1/8/4P3/8/3P4/5k2/r5p1/6K1 b - - 2 52",
+      "solution_moves": [
+        "Ra1+",
+        "Kh2",
+        "Rh1#"
+      ],
+      "solution_uci": [
+        "a2a1",
+        "g1h2",
+        "a1h1"
+      ],
+      "rating": 1313,
+      "category": "Checkmate",
+      "difficulty": "Medium",
+      "themes": [
+        "endgame",
+        "mate",
+        "mateIn2",
+        "rookEndgame",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the themes mate, mate in 2. Its principal line is Ra1+ Kh2 Rh1#. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "s0bvu",
+      "source_url": "https://lichess.org/training/s0bvu",
+      "source_game_url": "https://lichess.org/game/02sNmzRt#103",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle s0bvu (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "a2a1",
+        "score_cp": null,
+        "mate": 2
+      },
+      "positionIdentity": "6R1/8/4P3/8/3P4/5k2/r5p1/6K1 b - -",
+      "primaryTheme": "mate",
+      "popularity": 100,
+      "plays": 5977,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:33:38.454Z"
+    },
+    {
+      "id": "765ce8e8-d719-575e-b5ff-5a7e93087372",
+      "fen": "r2qr1k1/5ppn/2nB1b1p/2pp1N2/6QP/3P4/PPP2PP1/R1R3K1 w - - 7 22",
+      "solution_moves": [
+        "Nxh6+",
+        "Kh8",
+        "Nxf7+"
+      ],
+      "solution_uci": [
+        "f5h6",
+        "g8h8",
+        "h6f7"
+      ],
+      "rating": 1294,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "crushing",
+        "deflection",
+        "kingsideAttack",
+        "middlegame",
+        "pin",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the themes deflection, pin. Its principal line is Nxh6+ Kh8 Nxf7+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "aVBeB",
+      "source_url": "https://lichess.org/training/aVBeB",
+      "source_game_url": "https://lichess.org/game/kxhO3xk2/black#42",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle aVBeB (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "f5h6",
+        "score_cp": 764,
+        "mate": null
+      },
+      "positionIdentity": "r2qr1k1/5ppn/2nB1b1p/2pp1N2/6QP/3P4/PPP2PP1/R1R3K1 w - -",
+      "primaryTheme": "pin",
+      "popularity": 100,
+      "plays": 1645,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:33:38.506Z"
+    },
+    {
+      "id": "19a87fa3-30c0-562c-af5b-c940b8d7ae7b",
+      "fen": "8/p7/4p3/1pp1P3/3p1P2/3K2k1/PP6/8 w - - 0 39",
+      "solution_moves": [
+        "f5",
+        "exf5",
+        "e6",
+        "f4",
+        "e7",
+        "f3",
+        "e8=Q"
+      ],
+      "solution_uci": [
+        "f4f5",
+        "e6f5",
+        "e5e6",
+        "f5f4",
+        "e6e7",
+        "f4f3",
+        "e7e8q"
+      ],
+      "rating": 1442,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "advancedPawn",
+        "crushing",
+        "endgame",
+        "pawnEndgame",
+        "promotion",
+        "veryLong"
+      ],
+      "explanation": "The source classifies this position with the theme promotion. Its principal line is f5 exf5 e6 f4 e7 f3 e8=Q. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "BIHX6",
+      "source_url": "https://lichess.org/training/BIHX6",
+      "source_game_url": "https://lichess.org/game/Tm1gN0wb/black#76",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle BIHX6 (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "f4f5",
+        "score_cp": 639,
+        "mate": null
+      },
+      "positionIdentity": "8/p7/4p3/1pp1P3/3p1P2/3K2k1/PP6/8 w - -",
+      "primaryTheme": "promotion",
+      "popularity": 100,
+      "plays": 2238,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:33:38.859Z"
+    },
+    {
+      "id": "cbed71c3-bea3-5703-9eb4-8ebb706461ad",
+      "fen": "6B1/8/1p6/p1k1K3/2P5/8/8/8 b - - 2 49",
+      "solution_moves": [
+        "a4",
+        "Bh7",
+        "a3",
+        "Bb1",
+        "Kxc4"
+      ],
+      "solution_uci": [
+        "a5a4",
+        "g8h7",
+        "a4a3",
+        "h7b1",
+        "c5c4"
+      ],
+      "rating": 1585,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "bishopEndgame",
+        "crushing",
+        "endgame",
+        "long",
+        "quietMove"
+      ],
+      "explanation": "The source classifies this position with the theme quiet move. Its principal line is a4 Bh7 a3 Bb1 Kxc4. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "oJwMZ",
+      "source_url": "https://lichess.org/training/oJwMZ",
+      "source_game_url": "https://lichess.org/game/lWSxTHvR#97",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle oJwMZ (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "a5a4",
+        "score_cp": 594,
+        "mate": null
+      },
+      "positionIdentity": "6B1/8/1p6/p1k1K3/2P5/8/8/8 b - -",
+      "primaryTheme": "quietMove",
+      "popularity": 98,
+      "plays": 6602,
+      "rating_deviation": 80,
+      "verified_at": "2026-12-12T16:33:39.748Z"
+    },
+    {
+      "id": "54bb36fd-b8a9-5d27-ba2d-9399c0b51f5c",
+      "fen": "8/1p2k2p/p1p3pP/P2pN1P1/1P1n1PK1/8/8/8 w - - 0 46",
+      "solution_moves": [
+        "Nxg6+",
+        "hxg6",
+        "h7"
+      ],
+      "solution_uci": [
+        "e5g6",
+        "h7g6",
+        "h6h7"
+      ],
+      "rating": 1232,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "advancedPawn",
+        "crushing",
+        "endgame",
+        "knightEndgame",
+        "master",
+        "sacrifice",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme sacrifice. Its principal line is Nxg6+ hxg6 h7. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "dfKO9",
+      "source_url": "https://lichess.org/training/dfKO9",
+      "source_game_url": "https://lichess.org/game/xsLHTND0/black#90",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle dfKO9 (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "e5g6",
+        "score_cp": 554,
+        "mate": null
+      },
+      "positionIdentity": "8/1p2k2p/p1p3pP/P2pN1P1/1P1n1PK1/8/8/8 w - -",
+      "primaryTheme": "sacrifice",
+      "popularity": 100,
+      "plays": 2169,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:33:40.342Z"
+    },
+    {
+      "id": "0a9473a5-7d1c-56b6-9791-ba1793b4ebd0",
+      "fen": "3r4/2k2r2/1R6/pp2p3/3pB1P1/P7/1P6/6K1 w - - 2 44",
+      "solution_moves": [
+        "Rb7+",
+        "Kd6",
+        "Rxf7"
+      ],
+      "solution_uci": [
+        "b6b7",
+        "c7d6",
+        "b7f7"
+      ],
+      "rating": 1405,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "advantage",
+        "endgame",
+        "short",
+        "skewer"
+      ],
+      "explanation": "The source classifies this position with the theme skewer. Its principal line is Rb7+ Kd6 Rxf7. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "gL83K",
+      "source_url": "https://lichess.org/training/gL83K",
+      "source_game_url": "https://lichess.org/game/v4Yg6RTe/black#86",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle gL83K (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "b6b7",
+        "score_cp": 490,
+        "mate": null
+      },
+      "positionIdentity": "3r4/2k2r2/1R6/pp2p3/3pB1P1/P7/1P6/6K1 w - -",
+      "primaryTheme": "skewer",
+      "popularity": 100,
+      "plays": 1492,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:33:41.341Z"
+    },
+    {
+      "id": "6304f013-8301-5476-9ee5-86807217f523",
+      "fen": "3r3r/1k3pp1/1pp1p3/4P2p/1bP5/4BPP1/PP2QKBq/R7 w - - 0 19",
+      "solution_moves": [
+        "Rh1",
+        "Qxh1",
+        "Bxh1"
+      ],
+      "solution_uci": [
+        "a1h1",
+        "h2h1",
+        "g2h1"
+      ],
+      "rating": 1506,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "advantage",
+        "middlegame",
+        "short",
+        "trappedPiece"
+      ],
+      "explanation": "The source classifies this position with the theme trapped piece. Its principal line is Rh1 Qxh1 Bxh1. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "8vbI7",
+      "source_url": "https://lichess.org/training/8vbI7",
+      "source_game_url": "https://lichess.org/game/5kQ4Bcyv/black#36",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle 8vbI7 (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "a1h1",
+        "score_cp": 495,
+        "mate": null
+      },
+      "positionIdentity": "3r3r/1k3pp1/1pp1p3/4P2p/1bP5/4BPP1/PP2QKBq/R7 w - -",
+      "primaryTheme": "trappedPiece",
+      "popularity": 100,
+      "plays": 1092,
+      "rating_deviation": 78,
+      "verified_at": "2026-12-12T16:33:43.304Z"
+    },
+    {
+      "id": "2e58a85c-2011-573a-9a38-bb92b406cd85",
+      "fen": "r3r2k/1p4pp/p4pn1/q7/P1BP4/1P1QR2P/1b3PPB/4R1K1 b - - 4 27",
+      "solution_moves": [
+        "Qxe1+",
+        "Rxe1",
+        "Rxe1+"
+      ],
+      "solution_uci": [
+        "a5e1",
+        "e3e1",
+        "e8e1"
+      ],
+      "rating": 1356,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "crushing",
+        "kingsideAttack",
+        "middlegame",
+        "short",
+        "xRayAttack"
+      ],
+      "explanation": "The source classifies this position with the theme x ray attack. Its principal line is Qxe1+ Rxe1 Rxe1+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "2FFRr",
+      "source_url": "https://lichess.org/training/2FFRr",
+      "source_game_url": "https://lichess.org/game/07YPk2gG#53",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle 2FFRr (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "a5e1",
+        "score_cp": 714,
+        "mate": null
+      },
+      "positionIdentity": "r3r2k/1p4pp/p4pn1/q7/P1BP4/1P1QR2P/1b3PPB/4R1K1 b - -",
+      "primaryTheme": "xRayAttack",
+      "popularity": 92,
+      "plays": 1469,
+      "rating_deviation": 78,
+      "verified_at": "2026-12-12T16:33:43.340Z"
+    },
+    {
+      "id": "97f28794-15be-561f-8d54-fe0be607c57f",
+      "fen": "8/8/4k3/p1p3p1/P1P2pP1/2P2K1P/8/8 b - - 5 53",
+      "solution_moves": [
+        "Ke5",
+        "Kf2",
+        "Ke4",
+        "Ke2",
+        "f3+",
+        "Kd2",
+        "Kf4"
+      ],
+      "solution_uci": [
+        "e6e5",
+        "f3f2",
+        "e5e4",
+        "f2e2",
+        "f4f3",
+        "e2d2",
+        "e4f4"
+      ],
+      "rating": 1514,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "crushing",
+        "endgame",
+        "pawnEndgame",
+        "veryLong",
+        "zugzwang"
+      ],
+      "explanation": "The source classifies this position with the theme zugzwang. Its principal line is Ke5 Kf2 Ke4 Ke2 f3+ Kd2 Kf4. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "gjUsZ",
+      "source_url": "https://lichess.org/training/gjUsZ",
+      "source_game_url": "https://lichess.org/game/aLr4zFRL#105",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle gjUsZ (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "e6e5",
+        "score_cp": 560,
+        "mate": null
+      },
+      "positionIdentity": "8/8/4k3/p1p3p1/P1P2pP1/2P2K1P/8/8 b - -",
+      "primaryTheme": "zugzwang",
+      "popularity": 100,
+      "plays": 2985,
+      "rating_deviation": 78,
+      "verified_at": "2026-12-12T16:33:43.691Z"
+    },
+    {
+      "id": "1bdd18ae-4fc2-5de6-845a-67ebfb5fb167",
+      "fen": "7R/p1p2kp1/1p1p1pb1/3P4/2P1r3/q1P5/P2Q4/1K4R1 w - - 0 34",
+      "solution_moves": [
+        "Rxg6",
+        "Kxg6",
+        "Qg2+"
+      ],
+      "solution_uci": [
+        "g1g6",
+        "f7g6",
+        "d2g2"
+      ],
+      "rating": 1452,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "attraction",
+        "crushing",
+        "endgame",
+        "master",
+        "sacrifice",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the themes attraction, sacrifice. Its principal line is Rxg6 Kxg6 Qg2+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "UeoNk",
+      "source_url": "https://lichess.org/training/UeoNk",
+      "source_game_url": "https://lichess.org/game/Pg8T9wJw/black#66",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle UeoNk (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "g1g6",
+        "score_cp": 672,
+        "mate": null
+      },
+      "positionIdentity": "7R/p1p2kp1/1p1p1pb1/3P4/2P1r3/q1P5/P2Q4/1K4R1 w - -",
+      "primaryTheme": "attraction",
+      "popularity": 98,
+      "plays": 1547,
+      "rating_deviation": 77,
+      "verified_at": "2026-12-12T16:33:45.127Z"
+    },
+    {
+      "id": "a2633fc4-bc6f-52a4-bef3-2c6fffc25999",
+      "fen": "r2qr1k1/1p3ppp/p1n2n2/4p2b/4N3/P2P1N1P/1PPQBPP1/R4RK1 b - - 0 14",
+      "solution_moves": [
+        "Nxe4",
+        "dxe4",
+        "Qxd2",
+        "Nxd2",
+        "Bxe2"
+      ],
+      "solution_uci": [
+        "f6e4",
+        "d3e4",
+        "d8d2",
+        "f3d2",
+        "h5e2"
+      ],
+      "rating": 1483,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "capturingDefender",
+        "crushing",
+        "long",
+        "middlegame"
+      ],
+      "explanation": "The source classifies this position with the theme capturing defender. Its principal line is Nxe4 dxe4 Qxd2 Nxd2 Bxe2. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "T9nmF",
+      "source_url": "https://lichess.org/training/T9nmF",
+      "source_game_url": "https://lichess.org/game/NkM5ufJL#27",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle T9nmF (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "f6e4",
+        "score_cp": 630,
+        "mate": null
+      },
+      "positionIdentity": "r2qr1k1/1p3ppp/p1n2n2/4p2b/4N3/P2P1N1P/1PPQBPP1/R4RK1 b - -",
+      "primaryTheme": "capturingDefender",
+      "popularity": 97,
+      "plays": 19115,
+      "rating_deviation": 80,
+      "verified_at": "2026-12-12T16:33:51.664Z"
+    },
+    {
+      "id": "5b4832c6-2d7c-5a5b-ba17-64fc8a592c6d",
+      "fen": "1r1q1r1k/1p2b3/p1np2Q1/3Npb1B/2P1p3/P1R3Pp/1P3PP1/4R1K1 w - - 6 27",
+      "solution_moves": [
+        "Qh6+",
+        "Bh7",
+        "Bg6",
+        "Rf7",
+        "Bxf7"
+      ],
+      "solution_uci": [
+        "g6h6",
+        "f5h7",
+        "h5g6",
+        "f8f7",
+        "g6f7"
+      ],
+      "rating": 1355,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "clearance",
+        "crushing",
+        "kingsideAttack",
+        "long",
+        "middlegame"
+      ],
+      "explanation": "The source classifies this position with the theme clearance. Its principal line is Qh6+ Bh7 Bg6 Rf7 Bxf7. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "uKwQG",
+      "source_url": "https://lichess.org/training/uKwQG",
+      "source_game_url": "https://lichess.org/game/fUUj2Rcu/black#52",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle uKwQG (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "g6h6",
+        "score_cp": 527,
+        "mate": null
+      },
+      "positionIdentity": "1r1q1r1k/1p2b3/p1np2Q1/3Npb1B/2P1p3/P1R3Pp/1P3PP1/4R1K1 w - -",
+      "primaryTheme": "clearance",
+      "popularity": 94,
+      "plays": 8852,
+      "rating_deviation": 79,
+      "verified_at": "2026-12-12T16:33:55.163Z"
+    },
+    {
+      "id": "84d20bc4-9346-5241-9ad5-118dc8019bb2",
+      "fen": "8/8/6pK/p2N1bP1/6k1/8/1P6/8 w - - 4 53",
+      "solution_moves": [
+        "Ne3+",
+        "Kf4",
+        "Nxf5",
+        "Kxf5",
+        "b3"
+      ],
+      "solution_uci": [
+        "d5e3",
+        "g4f4",
+        "e3f5",
+        "f4f5",
+        "b2b3"
+      ],
+      "rating": 1573,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "crushing",
+        "defensiveMove",
+        "endgame",
+        "long",
+        "zugzwang"
+      ],
+      "explanation": "The source classifies this position with the themes defensive move, zugzwang. Its principal line is Ne3+ Kf4 Nxf5 Kxf5 b3. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "fbIiZ",
+      "source_url": "https://lichess.org/training/fbIiZ",
+      "source_game_url": "https://lichess.org/game/3Qa17I2y/black#104",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle fbIiZ (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "d5e3",
+        "score_cp": 528,
+        "mate": null
+      },
+      "positionIdentity": "8/8/6pK/p2N1bP1/6k1/8/1P6/8 w - -",
+      "primaryTheme": "defensiveMove",
+      "popularity": 100,
+      "plays": 1184,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:33:55.608Z"
+    },
+    {
+      "id": "888b1fd2-1c9c-5f50-91ac-e29d332b4f05",
+      "fen": "rn2kbnr/pQp2ppp/2b2q2/8/2B1p3/8/PP1P1PPP/RNB1K1NR w KQkq - 1 8",
+      "solution_moves": [
+        "Qc8+",
+        "Qd8",
+        "Bxf7+",
+        "Kxf7",
+        "Qxd8"
+      ],
+      "solution_uci": [
+        "b7c8",
+        "f6d8",
+        "c4f7",
+        "e8f7",
+        "c8d8"
+      ],
+      "rating": 1446,
+      "category": "Tactical",
+      "difficulty": "Medium",
+      "themes": [
+        "attackingF2F7",
+        "crushing",
+        "deflection",
+        "long",
+        "opening"
+      ],
+      "explanation": "The source classifies this position with the theme deflection. Its principal line is Qc8+ Qd8 Bxf7+ Kxf7 Qxd8. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "QAUlW",
+      "source_url": "https://lichess.org/training/QAUlW",
+      "source_game_url": "https://lichess.org/game/FSrlTzEX/black#14",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle QAUlW (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "b7c8",
+        "score_cp": 422,
+        "mate": null
+      },
+      "positionIdentity": "rn2kbnr/pQp2ppp/2b2q2/8/2B1p3/8/PP1P1PPP/RNB1K1NR w KQkq -",
+      "primaryTheme": "deflection",
+      "popularity": 100,
+      "plays": 802,
+      "rating_deviation": 77,
+      "verified_at": "2026-12-12T16:33:56.323Z"
+    },
+    {
+      "id": "598ea271-7db5-58ec-b12e-d9fd14b84135",
+      "fen": "r5k1/pb3p1p/1q3nP1/1p1p2Q1/6P1/1B6/P4R1P/R5K1 b - - 2 25",
+      "solution_moves": [
+        "Qxf2+",
+        "Kxf2",
+        "Ne4+"
+      ],
+      "solution_uci": [
+        "b6f2",
+        "g1f2",
+        "f6e4"
+      ],
+      "rating": 1852,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "advantage",
+        "attraction",
+        "middlegame",
+        "sacrifice",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the themes attraction, sacrifice. Its principal line is Qxf2+ Kxf2 Ne4+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "j90W7",
+      "source_url": "https://lichess.org/training/j90W7",
+      "source_game_url": "https://lichess.org/game/L2JdEnHQ#49",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle j90W7 (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "b6f2",
+        "score_cp": 595,
+        "mate": null
+      },
+      "positionIdentity": "r5k1/pb3p1p/1q3nP1/1p1p2Q1/6P1/1B6/P4R1P/R5K1 b - -",
+      "primaryTheme": "attraction",
+      "popularity": 100,
+      "plays": 769,
+      "rating_deviation": 77,
+      "verified_at": "2026-12-12T16:34:03.541Z"
+    },
+    {
+      "id": "25c3c9b1-79bf-5e78-a932-5465793cb40f",
+      "fen": "r3k1nr/p2bqpp1/2pP3p/1pn1P3/2Q1B3/P1P2N2/5PPP/R1B2RK1 b kq - 0 17",
+      "solution_moves": [
+        "bxc4",
+        "dxe7",
+        "Nxe4"
+      ],
+      "solution_uci": [
+        "b5c4",
+        "d6e7",
+        "c5e4"
+      ],
+      "rating": 1694,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "advantage",
+        "capturingDefender",
+        "middlegame",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme capturing defender. Its principal line is bxc4 dxe7 Nxe4. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "p4N22",
+      "source_url": "https://lichess.org/training/p4N22",
+      "source_game_url": "https://lichess.org/game/B7g4IQro#33",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle p4N22 (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "b5c4",
+        "score_cp": 627,
+        "mate": null
+      },
+      "positionIdentity": "r3k1nr/p2bqpp1/2pP3p/1pn1P3/2Q1B3/P1P2N2/5PPP/R1B2RK1 b kq -",
+      "primaryTheme": "capturingDefender",
+      "popularity": 94,
+      "plays": 18683,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:34:06.902Z"
+    },
+    {
+      "id": "2277c0a9-e50d-50ff-8c33-10ce456e2830",
+      "fen": "6k1/pR3pp1/4pnp1/2r1n3/7q/7P/P3BPQ1/4R1K1 w - - 1 30",
+      "solution_moves": [
+        "Rb8+",
+        "Kh7",
+        "Qa8",
+        "Kh6",
+        "Rh8+",
+        "Nh7",
+        "Qg8"
+      ],
+      "solution_uci": [
+        "b7b8",
+        "g8h7",
+        "g2a8",
+        "h7h6",
+        "b8h8",
+        "f6h7",
+        "a8g8"
+      ],
+      "rating": 1655,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "clearance",
+        "crushing",
+        "master",
+        "middlegame",
+        "veryLong"
+      ],
+      "explanation": "The source classifies this position with the theme clearance. Its principal line is Rb8+ Kh7 Qa8 Kh6 Rh8+ Nh7 Qg8. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "iumUt",
+      "source_url": "https://lichess.org/training/iumUt",
+      "source_game_url": "https://lichess.org/game/2rMKQkwZ/black#58",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle iumUt (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "b7b8",
+        "score_cp": 717,
+        "mate": null
+      },
+      "positionIdentity": "6k1/pR3pp1/4pnp1/2r1n3/7q/7P/P3BPQ1/4R1K1 w - -",
+      "primaryTheme": "clearance",
+      "popularity": 100,
+      "plays": 212,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:34:08.188Z"
+    },
+    {
+      "id": "10eb19ce-78f1-58c6-92b8-35cff0a2ddcf",
+      "fen": "8/5k2/1R5P/p7/6K1/rp3P2/6P1/8 b - - 2 58",
+      "solution_moves": [
+        "Ra4+",
+        "Kg5",
+        "Rb4",
+        "Rf6+",
+        "Kg8"
+      ],
+      "solution_uci": [
+        "a3a4",
+        "g4g5",
+        "a4b4",
+        "b6f6",
+        "f7g8"
+      ],
+      "rating": 1802,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "crushing",
+        "defensiveMove",
+        "endgame",
+        "long",
+        "rookEndgame"
+      ],
+      "explanation": "The source classifies this position with the theme defensive move. Its principal line is Ra4+ Kg5 Rb4 Rf6+ Kg8. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "uJy2i",
+      "source_url": "https://lichess.org/training/uJy2i",
+      "source_game_url": "https://lichess.org/game/fgkMzWBt#115",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle uJy2i (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "a3a4",
+        "score_cp": 587,
+        "mate": null
+      },
+      "positionIdentity": "8/5k2/1R5P/p7/6K1/rp3P2/6P1/8 b - -",
+      "primaryTheme": "defensiveMove",
+      "popularity": 100,
+      "plays": 479,
+      "rating_deviation": 78,
+      "verified_at": "2026-12-12T16:34:10.524Z"
+    },
+    {
+      "id": "39f15355-489b-5f91-a1f5-7a2af517db3d",
+      "fen": "r1r3k1/5pbp/p3p1p1/8/Q7/4BN1P/2q2PP1/3R2K1 w - - 7 36",
+      "solution_moves": [
+        "Rd8+",
+        "Rxd8",
+        "Qxc2"
+      ],
+      "solution_uci": [
+        "d1d8",
+        "c8d8",
+        "a4c2"
+      ],
+      "rating": 1609,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "advantage",
+        "deflection",
+        "middlegame",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme deflection. Its principal line is Rd8+ Rxd8 Qxc2. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "5Shg8",
+      "source_url": "https://lichess.org/training/5Shg8",
+      "source_game_url": "https://lichess.org/game/GoC1DJq9/black#70",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle 5Shg8 (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "d1d8",
+        "score_cp": 319,
+        "mate": null
+      },
+      "positionIdentity": "r1r3k1/5pbp/p3p1p1/8/Q7/4BN1P/2q2PP1/3R2K1 w - -",
+      "primaryTheme": "deflection",
+      "popularity": 99,
+      "plays": 4158,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:34:10.991Z"
+    },
+    {
+      "id": "7786aec1-a373-5a19-952c-9f1150d44729",
+      "fen": "5r1k/ppp2p2/4P2p/4P3/8/6RP/1Br5/6K1 w - - 0 32",
+      "solution_moves": [
+        "e7",
+        "Re8",
+        "e6+",
+        "Rxb2",
+        "exf7"
+      ],
+      "solution_uci": [
+        "e6e7",
+        "f8e8",
+        "e5e6",
+        "c2b2",
+        "e6f7"
+      ],
+      "rating": 1684,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "advancedPawn",
+        "crushing",
+        "discoveredAttack",
+        "endgame",
+        "exposedKing",
+        "long",
+        "sacrifice"
+      ],
+      "explanation": "The source classifies this position with the themes discovered attack, exposed king, sacrifice. Its principal line is e7 Re8 e6+ Rxb2 exf7. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "eOuug",
+      "source_url": "https://lichess.org/training/eOuug",
+      "source_game_url": "https://lichess.org/game/XjbIuRtJ/black#62",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle eOuug (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "e6e7",
+        "score_cp": 599,
+        "mate": null
+      },
+      "positionIdentity": "5r1k/ppp2p2/4P2p/4P3/8/6RP/1Br5/6K1 w - -",
+      "primaryTheme": "discoveredAttack",
+      "popularity": 100,
+      "plays": 2367,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:34:11.498Z"
+    },
+    {
+      "id": "3174b52e-af61-51ed-84dd-d1ce95eb0463",
+      "fen": "6k1/p4qB1/1p2Qn2/7p/8/8/P4K1P/4R3 b - - 0 41",
+      "solution_moves": [
+        "Ne4+",
+        "Ke3",
+        "Qxe6"
+      ],
+      "solution_uci": [
+        "f6e4",
+        "f2e3",
+        "f7e6"
+      ],
+      "rating": 1981,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "crushing",
+        "doubleCheck",
+        "endgame",
+        "interference",
+        "intermezzo",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the themes double check, interference. Its principal line is Ne4+ Ke3 Qxe6. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "0PDtt",
+      "source_url": "https://lichess.org/training/0PDtt",
+      "source_game_url": "https://lichess.org/game/boNzo7jE#81",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle 0PDtt (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "f6e4",
+        "score_cp": 844,
+        "mate": null
+      },
+      "positionIdentity": "6k1/p4qB1/1p2Qn2/7p/8/8/P4K1P/4R3 b - -",
+      "primaryTheme": "doubleCheck",
+      "popularity": 100,
+      "plays": 220,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:34:12.068Z"
+    },
+    {
+      "id": "eb553cfe-8832-5d0b-b4d0-a8b90a38c955",
+      "fen": "8/1p6/p1p5/P7/1P2p3/4PpPk/5P2/6K1 w - - 5 47",
+      "solution_moves": [
+        "Kh1",
+        "Kg4",
+        "Kh2",
+        "b5",
+        "axb6"
+      ],
+      "solution_uci": [
+        "g1h1",
+        "h3g4",
+        "h1h2",
+        "b7b5",
+        "a5b6"
+      ],
+      "rating": 1793,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "crushing",
+        "enPassant",
+        "endgame",
+        "long",
+        "master",
+        "pawnEndgame",
+        "zugzwang"
+      ],
+      "explanation": "The source classifies this position with the themes en passant, zugzwang. Its principal line is Kh1 Kg4 Kh2 b5 axb6. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "p0ZG4",
+      "source_url": "https://lichess.org/training/p0ZG4",
+      "source_game_url": "https://lichess.org/game/QcLrR6lz/black#92",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle p0ZG4 (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "g1h1",
+        "score_cp": 594,
+        "mate": null
+      },
+      "positionIdentity": "8/1p6/p1p5/P7/1P2p3/4PpPk/5P2/6K1 w - -",
+      "primaryTheme": "enPassant",
+      "popularity": 97,
+      "plays": 2862,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:34:12.552Z"
+    },
+    {
+      "id": "d857c978-e9b2-5958-bca6-49be6193df74",
+      "fen": "3k4/1K1P1p2/2P4p/pB6/8/1Pr5/6p1/8 w - - 0 50",
+      "solution_moves": [
+        "Bc4",
+        "Rxc4",
+        "bxc4",
+        "g1=Q",
+        "c7+",
+        "Kxd7",
+        "c8=Q+"
+      ],
+      "solution_uci": [
+        "b5c4",
+        "c3c4",
+        "b3c4",
+        "g2g1q",
+        "c6c7",
+        "d8d7",
+        "c7c8q"
+      ],
+      "rating": 1858,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "advancedPawn",
+        "advantage",
+        "endgame",
+        "exposedKing",
+        "promotion",
+        "veryLong"
+      ],
+      "explanation": "The source classifies this position with the themes exposed king, promotion. Its principal line is Bc4 Rxc4 bxc4 g1=Q c7+ Kxd7 c8=Q+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "u4JSj",
+      "source_url": "https://lichess.org/training/u4JSj",
+      "source_game_url": "https://lichess.org/game/HtbbM5mN/black#98",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle u4JSj (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "b5c4",
+        "score_cp": 270,
+        "mate": null
+      },
+      "positionIdentity": "3k4/1K1P1p2/2P4p/pB6/8/1Pr5/6p1/8 w - -",
+      "primaryTheme": "exposedKing",
+      "popularity": 100,
+      "plays": 1283,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:34:14.923Z"
+    },
+    {
+      "id": "0d7795e8-4d8d-57ce-aa4c-413708c534f1",
+      "fen": "4N3/2r2p2/b3k3/2PR1p1p/p4r1P/2K5/8/8 w - - 2 38",
+      "solution_moves": [
+        "Nxc7+",
+        "Ke7",
+        "Nxa6"
+      ],
+      "solution_uci": [
+        "e8c7",
+        "e6e7",
+        "c7a6"
+      ],
+      "rating": 1621,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "advantage",
+        "endgame",
+        "fork",
+        "hangingPiece",
+        "master",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the themes fork, hanging piece. Its principal line is Nxc7+ Ke7 Nxa6. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "Bubos",
+      "source_url": "https://lichess.org/training/Bubos",
+      "source_game_url": "https://lichess.org/game/QQzLLvMI/black#74",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle Bubos (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "e8c7",
+        "score_cp": 387,
+        "mate": null
+      },
+      "positionIdentity": "4N3/2r2p2/b3k3/2PR1p1p/p4r1P/2K5/8/8 w - -",
+      "primaryTheme": "fork",
+      "popularity": 100,
+      "plays": 2352,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:34:15.632Z"
+    },
+    {
+      "id": "d1f9ac91-a241-5372-9033-999dc4fcc462",
+      "fen": "4r1bk/2r3p1/p2P3p/Pp2Np2/1P2n3/1Q4P1/4BP1P/3R2K1 b - - 0 34",
+      "solution_moves": [
+        "Bxb3",
+        "dxc7",
+        "Bxd1"
+      ],
+      "solution_uci": [
+        "g8b3",
+        "d6c7",
+        "b3d1"
+      ],
+      "rating": 1675,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "advantage",
+        "hangingPiece",
+        "master",
+        "middlegame",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme hanging piece. Its principal line is Bxb3 dxc7 Bxd1. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "zHqc6",
+      "source_url": "https://lichess.org/training/zHqc6",
+      "source_game_url": "https://lichess.org/game/cnLrjEwA#67",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle zHqc6 (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "g8b3",
+        "score_cp": 327,
+        "mate": null
+      },
+      "positionIdentity": "4r1bk/2r3p1/p2P3p/Pp2Np2/1P2n3/1Q4P1/4BP1P/3R2K1 b - -",
+      "primaryTheme": "hangingPiece",
+      "popularity": 97,
+      "plays": 5216,
+      "rating_deviation": 77,
+      "verified_at": "2026-12-12T16:34:16.479Z"
+    },
+    {
+      "id": "204d7643-3808-5f46-8c15-23fef84711b1",
+      "fen": "r6r/pp2k1pp/3Np3/2qpp3/5P2/8/PPP1Q1PP/4R2K w - - 0 22",
+      "solution_moves": [
+        "Qxe5",
+        "Qxd6",
+        "Qxg7+",
+        "Ke8",
+        "Qxh8+"
+      ],
+      "solution_uci": [
+        "e2e5",
+        "c5d6",
+        "e5g7",
+        "e7e8",
+        "g7h8"
+      ],
+      "rating": 1867,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "crushing",
+        "endgame",
+        "interference",
+        "long"
+      ],
+      "explanation": "The source classifies this position with the theme interference. Its principal line is Qxe5 Qxd6 Qxg7+ Ke8 Qxh8+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "sa1az",
+      "source_url": "https://lichess.org/training/sa1az",
+      "source_game_url": "https://lichess.org/game/GwktREFY/black#42",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle sa1az (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "e2e5",
+        "score_cp": 722,
+        "mate": null
+      },
+      "positionIdentity": "r6r/pp2k1pp/3Np3/2qpp3/5P2/8/PPP1Q1PP/4R2K w - -",
+      "primaryTheme": "interference",
+      "popularity": 94,
+      "plays": 4933,
+      "rating_deviation": 77,
+      "verified_at": "2026-12-12T16:34:16.712Z"
+    },
+    {
+      "id": "95bbdd50-8fe5-5867-8b1a-c6505a5cc4a5",
+      "fen": "7r/R2R4/p1p2k1r/P1Pp1p1q/3PnPp1/6P1/5PB1/2Q1B1K1 b - - 0 35",
+      "solution_moves": [
+        "Qh1+",
+        "Bxh1",
+        "Rxh1+",
+        "Kg2",
+        "R8h2#"
+      ],
+      "solution_uci": [
+        "h5h1",
+        "g2h1",
+        "h6h1",
+        "g1g2",
+        "h8h2"
+      ],
+      "rating": 1677,
+      "category": "Checkmate",
+      "difficulty": "Hard",
+      "themes": [
+        "kingsideAttack",
+        "long",
+        "mate",
+        "mateIn3",
+        "middlegame",
+        "sacrifice"
+      ],
+      "explanation": "The source classifies this position with the themes mate, mate in 3, sacrifice. Its principal line is Qh1+ Bxh1 Rxh1+ Kg2 R8h2#. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "pFCBz",
+      "source_url": "https://lichess.org/training/pFCBz",
+      "source_game_url": "https://lichess.org/game/h9Guy5S4#69",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle pFCBz (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "h5h1",
+        "score_cp": null,
+        "mate": 3
+      },
+      "positionIdentity": "7r/R2R4/p1p2k1r/P1Pp1p1q/3PnPp1/6P1/5PB1/2Q1B1K1 b - -",
+      "primaryTheme": "mate",
+      "popularity": 100,
+      "plays": 1600,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:34:16.732Z"
+    },
+    {
+      "id": "d685c8e6-7d33-55f6-9ea4-a81b124e8c58",
+      "fen": "2r3k1/4qpp1/p6p/P7/3pBn2/7P/5PP1/2R3K1 w - - 0 39",
+      "solution_moves": [
+        "Rxc8+",
+        "Qf8",
+        "Bh7+",
+        "Kxh7",
+        "Rxf8"
+      ],
+      "solution_uci": [
+        "c1c8",
+        "e7f8",
+        "e4h7",
+        "g8h7",
+        "c8f8"
+      ],
+      "rating": 1631,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "advantage",
+        "endgame",
+        "long",
+        "pin"
+      ],
+      "explanation": "The source classifies this position with the theme pin. Its principal line is Rxc8+ Qf8 Bh7+ Kxh7 Rxf8. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "zdvI1",
+      "source_url": "https://lichess.org/training/zdvI1",
+      "source_game_url": "https://lichess.org/game/jSpOKMaD/black#76",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle zdvI1 (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "c1c8",
+        "score_cp": 670,
+        "mate": null
+      },
+      "positionIdentity": "2r3k1/4qpp1/p6p/P7/3pBn2/7P/5PP1/2R3K1 w - -",
+      "primaryTheme": "pin",
+      "popularity": 100,
+      "plays": 4507,
+      "rating_deviation": 77,
+      "verified_at": "2026-12-12T16:34:21.514Z"
+    },
+    {
+      "id": "d9a4c87c-69c9-5939-8706-c9b9b7d4dab9",
+      "fen": "8/8/p3K3/1P6/3p4/1k6/8/8 w - - 0 48",
+      "solution_moves": [
+        "b6",
+        "d3",
+        "b7",
+        "d2",
+        "b8=Q+"
+      ],
+      "solution_uci": [
+        "b5b6",
+        "d4d3",
+        "b6b7",
+        "d3d2",
+        "b7b8q"
+      ],
+      "rating": 1843,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "advancedPawn",
+        "crushing",
+        "endgame",
+        "long",
+        "pawnEndgame",
+        "promotion"
+      ],
+      "explanation": "The source classifies this position with the theme promotion. Its principal line is b6 d3 b7 d2 b8=Q+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "MdBDB",
+      "source_url": "https://lichess.org/training/MdBDB",
+      "source_game_url": "https://lichess.org/game/0EFUDN8V/black#94",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle MdBDB (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "b5b6",
+        "score_cp": 660,
+        "mate": null
+      },
+      "positionIdentity": "8/8/p3K3/1P6/3p4/1k6/8/8 w - -",
+      "primaryTheme": "promotion",
+      "popularity": 96,
+      "plays": 6319,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:34:22.809Z"
+    },
+    {
+      "id": "35a8c3ad-bd49-5bce-a0ba-884998b16bb2",
+      "fen": "r5k1/6bp/1B1P2p1/4pp2/4P3/1p3P2/6PP/3R2K1 b - - 0 27",
+      "solution_moves": [
+        "b2",
+        "d7",
+        "Bf6",
+        "Ba5",
+        "Rxa5"
+      ],
+      "solution_uci": [
+        "b3b2",
+        "d6d7",
+        "g7f6",
+        "b6a5",
+        "a8a5"
+      ],
+      "rating": 1793,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "advancedPawn",
+        "crushing",
+        "endgame",
+        "long",
+        "quietMove"
+      ],
+      "explanation": "The source classifies this position with the theme quiet move. Its principal line is b2 d7 Bf6 Ba5 Rxa5. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "YlArV",
+      "source_url": "https://lichess.org/training/YlArV",
+      "source_game_url": "https://lichess.org/game/Fw7g7I0S#53",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle YlArV (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "b3b2",
+        "score_cp": 730,
+        "mate": null
+      },
+      "positionIdentity": "r5k1/6bp/1B1P2p1/4pp2/4P3/1p3P2/6PP/3R2K1 b - -",
+      "primaryTheme": "quietMove",
+      "popularity": 100,
+      "plays": 1268,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:34:25.027Z"
+    },
+    {
+      "id": "7047383e-9102-5978-b67f-f60d3b234b36",
+      "fen": "8/ppp2p1p/6pP/PPP1p3/4k3/2K5/8/8 w - - 1 44",
+      "solution_moves": [
+        "b6",
+        "cxb6",
+        "a6",
+        "bxa6",
+        "c6"
+      ],
+      "solution_uci": [
+        "b5b6",
+        "c7b6",
+        "a5a6",
+        "b7a6",
+        "c5c6"
+      ],
+      "rating": 1670,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "crushing",
+        "endgame",
+        "long",
+        "pawnEndgame",
+        "sacrifice"
+      ],
+      "explanation": "The source classifies this position with the theme sacrifice. Its principal line is b6 cxb6 a6 bxa6 c6. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "Po2Y6",
+      "source_url": "https://lichess.org/training/Po2Y6",
+      "source_game_url": "https://lichess.org/game/BXQ08Rx5/black#86",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle Po2Y6 (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "b5b6",
+        "score_cp": 605,
+        "mate": null
+      },
+      "positionIdentity": "8/ppp2p1p/6pP/PPP1p3/4k3/2K5/8/8 w - -",
+      "primaryTheme": "sacrifice",
+      "popularity": 100,
+      "plays": 1272,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:34:26.311Z"
+    },
+    {
+      "id": "aac99940-8fa6-5b69-b685-68e063b5fb2e",
+      "fen": "2k4r/pb6/4q3/1p1pNp2/2pPnP2/P1P1Q1P1/1P2BRP1/R5K1 b - - 7 26",
+      "solution_moves": [
+        "Qh6",
+        "Bh5",
+        "Qxh5",
+        "Kf1",
+        "Qh1+",
+        "Ke2",
+        "Qxa1"
+      ],
+      "solution_uci": [
+        "e6h6",
+        "e2h5",
+        "h6h5",
+        "g1f1",
+        "h5h1",
+        "f1e2",
+        "h1a1"
+      ],
+      "rating": 1620,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "crushing",
+        "master",
+        "middlegame",
+        "skewer",
+        "veryLong"
+      ],
+      "explanation": "The source classifies this position with the theme skewer. Its principal line is Qh6 Bh5 Qxh5 Kf1 Qh1+ Ke2 Qxa1. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "KREWs",
+      "source_url": "https://lichess.org/training/KREWs",
+      "source_game_url": "https://lichess.org/game/6jscII6p#51",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle KREWs (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "e6h6",
+        "score_cp": 796,
+        "mate": null
+      },
+      "positionIdentity": "2k4r/pb6/4q3/1p1pNp2/2pPnP2/P1P1Q1P1/1P2BRP1/R5K1 b - -",
+      "primaryTheme": "skewer",
+      "popularity": 100,
+      "plays": 1350,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:34:26.400Z"
+    },
+    {
+      "id": "bb1c2482-3c7c-5f33-9711-925011d01876",
+      "fen": "1r1qkbnr/2pb1ppp/2p5/Q2pP3/3P4/2N5/PP2NPPP/R1B2RK1 b k - 0 13",
+      "solution_moves": [
+        "Ra8",
+        "Qxa8",
+        "Qxa8"
+      ],
+      "solution_uci": [
+        "b8a8",
+        "a5a8",
+        "d8a8"
+      ],
+      "rating": 1792,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "advantage",
+        "opening",
+        "short",
+        "trappedPiece"
+      ],
+      "explanation": "The source classifies this position with the theme trapped piece. Its principal line is Ra8 Qxa8 Qxa8. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "5ixg0",
+      "source_url": "https://lichess.org/training/5ixg0",
+      "source_game_url": "https://lichess.org/game/LPMDNday#25",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle 5ixg0 (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "b8a8",
+        "score_cp": 573,
+        "mate": null
+      },
+      "positionIdentity": "1r1qkbnr/2pb1ppp/2p5/Q2pP3/3P4/2N5/PP2NPPP/R1B2RK1 b k -",
+      "primaryTheme": "trappedPiece",
+      "popularity": 100,
+      "plays": 1651,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:34:30.232Z"
+    },
+    {
+      "id": "d9d67bfa-ef6d-57cb-aa4f-f0def2ddf098",
+      "fen": "1r2q1k1/rB1R1p1p/n2p2p1/1Q1P4/N5P1/P1B4P/5P2/6K1 b - - 6 31",
+      "solution_moves": [
+        "Raxb7",
+        "Rxb7",
+        "Qxb5",
+        "Rxb5",
+        "Rxb5"
+      ],
+      "solution_uci": [
+        "a7b7",
+        "d7b7",
+        "e8b5",
+        "b7b5",
+        "b8b5"
+      ],
+      "rating": 1758,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "advantage",
+        "long",
+        "middlegame",
+        "xRayAttack"
+      ],
+      "explanation": "The source classifies this position with the theme x ray attack. Its principal line is Raxb7 Rxb7 Qxb5 Rxb5 Rxb5. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "OJrJk",
+      "source_url": "https://lichess.org/training/OJrJk",
+      "source_game_url": "https://lichess.org/game/AO1XxUCx#61",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle OJrJk (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "a7b7",
+        "score_cp": 509,
+        "mate": null
+      },
+      "positionIdentity": "1r2q1k1/rB1R1p1p/n2p2p1/1Q1P4/N5P1/P1B4P/5P2/6K1 b - -",
+      "primaryTheme": "xRayAttack",
+      "popularity": 91,
+      "plays": 309,
+      "rating_deviation": 78,
+      "verified_at": "2026-12-12T16:34:30.777Z"
+    },
+    {
+      "id": "f60056f3-782a-5f76-9faf-44c68fd7de73",
+      "fen": "8/5p2/1p6/p2k2p1/3p2P1/P1PP1K2/1P6/8 w - - 1 35",
+      "solution_moves": [
+        "c4+",
+        "Ke6",
+        "Ke4",
+        "a4",
+        "Kxd4",
+        "f5",
+        "gxf5+",
+        "Kxf5",
+        "Ke3",
+        "Ke5",
+        "d4+"
+      ],
+      "solution_uci": [
+        "c3c4",
+        "d5e6",
+        "f3e4",
+        "a5a4",
+        "e4d4",
+        "f7f5",
+        "g4f5",
+        "e6f5",
+        "d4e3",
+        "f5e5",
+        "d3d4"
+      ],
+      "rating": 1688,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "crushing",
+        "endgame",
+        "pawnEndgame",
+        "veryLong",
+        "zugzwang"
+      ],
+      "explanation": "The source classifies this position with the theme zugzwang. Its principal line is c4+ Ke6 Ke4 a4 Kxd4 f5 gxf5+ Kxf5 Ke3 Ke5 d4+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "qih1c",
+      "source_url": "https://lichess.org/training/qih1c",
+      "source_game_url": "https://lichess.org/game/rE16XDq2/black#68",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle qih1c (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "c3c4",
+        "score_cp": 161,
+        "mate": null
+      },
+      "positionIdentity": "8/5p2/1p6/p2k2p1/3p2P1/P1PP1K2/1P6/8 w - -",
+      "primaryTheme": "zugzwang",
+      "popularity": 98,
+      "plays": 986,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:34:30.967Z"
+    },
+    {
+      "id": "53097a9e-3542-5a69-b527-ea4d373efd1d",
+      "fen": "1r3rk1/p4ppp/b1p1p3/q3P1N1/4Q2P/8/PPP2PP1/1K1R3R b - - 6 17",
+      "solution_moves": [
+        "Rxb2+",
+        "Kxb2",
+        "Rb8+",
+        "Kc1",
+        "Qa3+",
+        "Kd2",
+        "Rd8+"
+      ],
+      "solution_uci": [
+        "b8b2",
+        "b1b2",
+        "f8b8",
+        "b2c1",
+        "a5a3",
+        "c1d2",
+        "b8d8"
+      ],
+      "rating": 1917,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "attraction",
+        "crushing",
+        "middlegame",
+        "queensideAttack",
+        "sacrifice",
+        "veryLong"
+      ],
+      "explanation": "The source classifies this position with the themes attraction, sacrifice. Its principal line is Rxb2+ Kxb2 Rb8+ Kc1 Qa3+ Kd2 Rd8+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "lpcG6",
+      "source_url": "https://lichess.org/training/lpcG6",
+      "source_game_url": "https://lichess.org/game/psIaS5xM#33",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle lpcG6 (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "b8b2",
+        "score_cp": 758,
+        "mate": null
+      },
+      "positionIdentity": "1r3rk1/p4ppp/b1p1p3/q3P1N1/4Q2P/8/PPP2PP1/1K1R3R b - -",
+      "primaryTheme": "attraction",
+      "popularity": 100,
+      "plays": 452,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:34:31.110Z"
+    },
+    {
+      "id": "e5b254e0-eaa3-5676-b47d-a7d965d57c0d",
+      "fen": "r3k1nr/ppp2ppp/8/2b2b2/3pN3/3BB3/PPP2PPP/R3K2R w KQkq - 0 10",
+      "solution_moves": [
+        "Nxc5",
+        "Bxd3",
+        "Bxd4"
+      ],
+      "solution_uci": [
+        "e4c5",
+        "f5d3",
+        "e3d4"
+      ],
+      "rating": 1999,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "advantage",
+        "capturingDefender",
+        "intermezzo",
+        "middlegame",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme capturing defender. Its principal line is Nxc5 Bxd3 Bxd4. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "2YUQN",
+      "source_url": "https://lichess.org/training/2YUQN",
+      "source_game_url": "https://lichess.org/game/tcydAIHk/black#18",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle 2YUQN (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "e4c5",
+        "score_cp": 634,
+        "mate": null
+      },
+      "positionIdentity": "r3k1nr/ppp2ppp/8/2b2b2/3pN3/3BB3/PPP2PPP/R3K2R w KQkq -",
+      "primaryTheme": "capturingDefender",
+      "popularity": 93,
+      "plays": 10371,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:34:33.959Z"
+    },
+    {
+      "id": "4c5a4bc1-1ef6-58c8-b3bd-c71868192f0e",
+      "fen": "5r1k/1p1b1p1p/3p1Pp1/p2P4/2P2R1Q/3n4/P3q1PP/R6K w - - 2 25",
+      "solution_moves": [
+        "Qh6",
+        "Rg8",
+        "Rh4",
+        "Qh5",
+        "Rxh5"
+      ],
+      "solution_uci": [
+        "h4h6",
+        "f8g8",
+        "f4h4",
+        "e2h5",
+        "h4h5"
+      ],
+      "rating": 1908,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "advantage",
+        "clearance",
+        "long",
+        "middlegame",
+        "quietMove"
+      ],
+      "explanation": "The source classifies this position with the themes clearance, quiet move. Its principal line is Qh6 Rg8 Rh4 Qh5 Rxh5. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "43FZn",
+      "source_url": "https://lichess.org/training/43FZn",
+      "source_game_url": "https://lichess.org/game/lPJdKILX/black#48",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle 43FZn (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "h4h6",
+        "score_cp": 693,
+        "mate": null
+      },
+      "positionIdentity": "5r1k/1p1b1p1p/3p1Pp1/p2P4/2P2R1Q/3n4/P3q1PP/R6K w - -",
+      "primaryTheme": "clearance",
+      "popularity": 96,
+      "plays": 4436,
+      "rating_deviation": 80,
+      "verified_at": "2026-12-12T16:34:34.229Z"
+    },
+    {
+      "id": "16e785cc-e1eb-5459-b25c-df51cef6b3cb",
+      "fen": "8/5Rk1/pp3rpr/4p1QP/4P3/P4P2/BP3q2/6RK b - - 0 38",
+      "solution_moves": [
+        "Rxf7",
+        "Qxe5+",
+        "Kh7"
+      ],
+      "solution_uci": [
+        "f6f7",
+        "g5e5",
+        "g7h7"
+      ],
+      "rating": 1757,
+      "category": "Tactical",
+      "difficulty": "Hard",
+      "themes": [
+        "advantage",
+        "defensiveMove",
+        "master",
+        "middlegame",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme defensive move. Its principal line is Rxf7 Qxe5+ Kh7. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "bJScd",
+      "source_url": "https://lichess.org/training/bJScd",
+      "source_game_url": "https://lichess.org/game/14646U6s#75",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle bJScd (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "f6f7",
+        "score_cp": 422,
+        "mate": null
+      },
+      "positionIdentity": "8/5Rk1/pp3rpr/4p1QP/4P3/P4P2/BP3q2/6RK b - -",
+      "primaryTheme": "defensiveMove",
+      "popularity": 100,
+      "plays": 390,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:34:35.339Z"
+    },
+    {
+      "id": "3858b1bd-b4d8-502e-8ff3-60aa890c8b9c",
+      "fen": "r5r1/pp1b1k1p/2q2p2/8/2P2Q2/5N2/PP3PPP/R4RK1 b - - 0 19",
+      "solution_moves": [
+        "Rxg2+",
+        "Kxg2",
+        "Rg8+",
+        "Qg3",
+        "Bg4"
+      ],
+      "solution_uci": [
+        "g8g2",
+        "g1g2",
+        "a8g8",
+        "f4g3",
+        "d7g4"
+      ],
+      "rating": 2453,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "advantage",
+        "attraction",
+        "kingsideAttack",
+        "long",
+        "middlegame",
+        "sacrifice"
+      ],
+      "explanation": "The source classifies this position with the themes attraction, sacrifice. Its principal line is Rxg2+ Kxg2 Rg8+ Qg3 Bg4. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "NROqE",
+      "source_url": "https://lichess.org/training/NROqE",
+      "source_game_url": "https://lichess.org/game/SFw9WqOJ#37",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle NROqE (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "g8g2",
+        "score_cp": 629,
+        "mate": null
+      },
+      "positionIdentity": "r5r1/pp1b1k1p/2q2p2/8/2P2Q2/5N2/PP3PPP/R4RK1 b - -",
+      "primaryTheme": "attraction",
+      "popularity": 95,
+      "plays": 471,
+      "rating_deviation": 82,
+      "verified_at": "2026-12-12T16:34:42.779Z"
+    },
+    {
+      "id": "7a7705cd-c6b5-5298-92c6-b7f443c51e59",
+      "fen": "2q2r1k/1p5r/p4pQR/2pNp1n1/2P1P3/1P6/P5PP/6K1 w - - 1 29",
+      "solution_moves": [
+        "Nxf6",
+        "Qc7",
+        "Qxg5"
+      ],
+      "solution_uci": [
+        "d5f6",
+        "c8c7",
+        "g6g5"
+      ],
+      "rating": 2016,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "capturingDefender",
+        "crushing",
+        "middlegame",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme capturing defender. Its principal line is Nxf6 Qc7 Qxg5. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "NNOxf",
+      "source_url": "https://lichess.org/training/NNOxf",
+      "source_game_url": "https://lichess.org/game/xYJtCBYw/black#56",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle NNOxf (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "d5f6",
+        "score_cp": 686,
+        "mate": null
+      },
+      "positionIdentity": "2q2r1k/1p5r/p4pQR/2pNp1n1/2P1P3/1P6/P5PP/6K1 w - -",
+      "primaryTheme": "capturingDefender",
+      "popularity": 92,
+      "plays": 6300,
+      "rating_deviation": 86,
+      "verified_at": "2026-12-12T16:34:43.154Z"
+    },
+    {
+      "id": "aebfbebc-8398-5ba6-8706-662db9e9176d",
+      "fen": "r4r2/pp1k3p/3p4/3Pp3/3b4/3P4/PPP3PP/R1BK2NR b - - 0 15",
+      "solution_moves": [
+        "Rf1+",
+        "Ke2",
+        "Raf8",
+        "Nf3",
+        "Rxh1"
+      ],
+      "solution_uci": [
+        "f8f1",
+        "d1e2",
+        "a8f8",
+        "g1f3",
+        "f1h1"
+      ],
+      "rating": 2053,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "advantage",
+        "clearance",
+        "long",
+        "middlegame",
+        "quietMove"
+      ],
+      "explanation": "The source classifies this position with the themes clearance, quiet move. Its principal line is Rf1+ Ke2 Raf8 Nf3 Rxh1. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "iDXvx",
+      "source_url": "https://lichess.org/training/iDXvx",
+      "source_game_url": "https://lichess.org/game/E3w50Sjg#29",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle iDXvx (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "f8f1",
+        "score_cp": 276,
+        "mate": null
+      },
+      "positionIdentity": "r4r2/pp1k3p/3p4/3Pp3/3b4/3P4/PPP3PP/R1BK2NR b - -",
+      "primaryTheme": "clearance",
+      "popularity": 95,
+      "plays": 8291,
+      "rating_deviation": 80,
+      "verified_at": "2026-12-12T16:34:44.382Z"
+    },
+    {
+      "id": "41821aa6-f590-503c-9462-d98224b48117",
+      "fen": "8/5r2/p2R4/1pp1p1kp/4P3/1P4P1/P6P/6K1 w - - 0 31",
+      "solution_moves": [
+        "h4+",
+        "Kg4",
+        "Kg2"
+      ],
+      "solution_uci": [
+        "h2h4",
+        "g5g4",
+        "g1g2"
+      ],
+      "rating": 2059,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "crushing",
+        "defensiveMove",
+        "endgame",
+        "master",
+        "rookEndgame",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme defensive move. Its principal line is h4+ Kg4 Kg2. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "aGiCS",
+      "source_url": "https://lichess.org/training/aGiCS",
+      "source_game_url": "https://lichess.org/game/sK4E2kq7/black#60",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle aGiCS (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "h2h4",
+        "score_cp": 783,
+        "mate": null
+      },
+      "positionIdentity": "8/5r2/p2R4/1pp1p1kp/4P3/1P4P1/P6P/6K1 w - -",
+      "primaryTheme": "defensiveMove",
+      "popularity": 100,
+      "plays": 877,
+      "rating_deviation": 74,
+      "verified_at": "2026-12-12T16:34:44.505Z"
+    },
+    {
+      "id": "0e78d6d5-369b-5106-8acc-2cea8bc7db94",
+      "fen": "r7/ppqn3k/2p1p1pp/2b5/N1P1Q3/1PB3P1/r5BP/3RK3 w - - 0 24",
+      "solution_moves": [
+        "Qf4",
+        "Qxf4",
+        "Rxd7+",
+        "Kg8",
+        "gxf4"
+      ],
+      "solution_uci": [
+        "e4f4",
+        "c7f4",
+        "d1d7",
+        "h7g8",
+        "g3f4"
+      ],
+      "rating": 2952,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "advantage",
+        "deflection",
+        "intermezzo",
+        "long",
+        "middlegame",
+        "sacrifice"
+      ],
+      "explanation": "The source classifies this position with the themes deflection, sacrifice. Its principal line is Qf4 Qxf4 Rxd7+ Kg8 gxf4. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "IyVoR",
+      "source_url": "https://lichess.org/training/IyVoR",
+      "source_game_url": "https://lichess.org/game/k3gSEIIb/black#46",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle IyVoR (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "e4f4",
+        "score_cp": 229,
+        "mate": null
+      },
+      "positionIdentity": "r7/ppqn3k/2p1p1pp/2b5/N1P1Q3/1PB3P1/r5BP/3RK3 w - -",
+      "primaryTheme": "deflection",
+      "popularity": 96,
+      "plays": 518,
+      "rating_deviation": 108,
+      "verified_at": "2026-12-12T16:34:45.043Z"
+    },
+    {
+      "id": "465271f1-a858-5ee8-94cb-b108c6a64ded",
+      "fen": "2k2br1/pbpr1p2/1p3p1p/2p2B2/8/2N5/PP3PPP/R1B2RK1 b - - 3 17",
+      "solution_moves": [
+        "Rxg2+",
+        "Kh1",
+        "Rxf2+",
+        "Kg1",
+        "Rg2+"
+      ],
+      "solution_uci": [
+        "g8g2",
+        "g1h1",
+        "g2f2",
+        "h1g1",
+        "f2g2"
+      ],
+      "rating": 2101,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "advantage",
+        "deflection",
+        "discoveredAttack",
+        "kingsideAttack",
+        "long",
+        "middlegame"
+      ],
+      "explanation": "The source classifies this position with the themes deflection, discovered attack. Its principal line is Rxg2+ Kh1 Rxf2+ Kg1 Rg2+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "29mSU",
+      "source_url": "https://lichess.org/training/29mSU",
+      "source_game_url": "https://lichess.org/game/IzuvETSL#33",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle 29mSU (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "g8g2",
+        "score_cp": 661,
+        "mate": null
+      },
+      "positionIdentity": "2k2br1/pbpr1p2/1p3p1p/2p2B2/8/2N5/PP3PPP/R1B2RK1 b - -",
+      "primaryTheme": "discoveredAttack",
+      "popularity": 100,
+      "plays": 672,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:34:45.120Z"
+    },
+    {
+      "id": "a8ca23d0-fc8f-5f30-9b59-14da93106b72",
+      "fen": "1R2r2k/2p3pp/2Pp1b2/3P1p2/1P2p2q/1QNP1P2/1B3P2/4RK2 b - - 0 29",
+      "solution_moves": [
+        "Qh1+",
+        "Ke2",
+        "exf3+",
+        "Kd2",
+        "Qxe1+"
+      ],
+      "solution_uci": [
+        "h4h1",
+        "f1e2",
+        "e4f3",
+        "e2d2",
+        "h1e1"
+      ],
+      "rating": 2055,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "crushing",
+        "doubleCheck",
+        "long",
+        "middlegame"
+      ],
+      "explanation": "The source classifies this position with the theme double check. Its principal line is Qh1+ Ke2 exf3+ Kd2 Qxe1+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "A82FX",
+      "source_url": "https://lichess.org/training/A82FX",
+      "source_game_url": "https://lichess.org/game/Brnsh3Kv#57",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle A82FX (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "h4h1",
+        "score_cp": 813,
+        "mate": null
+      },
+      "positionIdentity": "1R2r2k/2p3pp/2Pp1b2/3P1p2/1P2p2q/1QNP1P2/1B3P2/4RK2 b - -",
+      "primaryTheme": "doubleCheck",
+      "popularity": 100,
+      "plays": 297,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:34:45.168Z"
+    },
+    {
+      "id": "44189a76-0923-552c-afc8-57ef56da24b7",
+      "fen": "8/5p1p/1k3pp1/pP6/2K3PP/8/5P2/8 w - a6 0 37",
+      "solution_moves": [
+        "bxa6",
+        "Kxa6",
+        "Kc5",
+        "f5",
+        "gxf5"
+      ],
+      "solution_uci": [
+        "b5a6",
+        "b6a6",
+        "c4c5",
+        "f6f5",
+        "g4f5"
+      ],
+      "rating": 2642,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "crushing",
+        "enPassant",
+        "endgame",
+        "long",
+        "pawnEndgame"
+      ],
+      "explanation": "The source classifies this position with the theme en passant. Its principal line is bxa6 Kxa6 Kc5 f5 gxf5. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "2NNm9",
+      "source_url": "https://lichess.org/training/2NNm9",
+      "source_game_url": "https://lichess.org/game/Zkp1zLYM/black#72",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle 2NNm9 (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "b5a6",
+        "score_cp": 308,
+        "mate": null
+      },
+      "positionIdentity": "8/5p1p/1k3pp1/pP6/2K3PP/8/5P2/8 w - a6",
+      "primaryTheme": "enPassant",
+      "popularity": 83,
+      "plays": 359,
+      "rating_deviation": 83,
+      "verified_at": "2026-12-12T16:34:45.502Z"
+    },
+    {
+      "id": "de5f0537-c062-5ebc-9b6a-f11a467eb28b",
+      "fen": "8/8/8/1bp5/p2k4/5K2/PP1N4/8 b - - 0 51",
+      "solution_moves": [
+        "Kd3",
+        "Nb1",
+        "Bc6+",
+        "Kf4",
+        "Kc2",
+        "Na3+",
+        "Kxb2"
+      ],
+      "solution_uci": [
+        "d4d3",
+        "d2b1",
+        "b5c6",
+        "f3f4",
+        "d3c2",
+        "b1a3",
+        "c2b2"
+      ],
+      "rating": 2514,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "crushing",
+        "endgame",
+        "exposedKing",
+        "veryLong"
+      ],
+      "explanation": "The source classifies this position with the theme exposed king. Its principal line is Kd3 Nb1 Bc6+ Kf4 Kc2 Na3+ Kxb2. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "TnZXA",
+      "source_url": "https://lichess.org/training/TnZXA",
+      "source_game_url": "https://lichess.org/game/CNyS6bTI#101",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle TnZXA (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "d4d3",
+        "score_cp": 547,
+        "mate": null
+      },
+      "positionIdentity": "8/8/8/1bp5/p2k4/5K2/PP1N4/8 b - -",
+      "primaryTheme": "exposedKing",
+      "popularity": 100,
+      "plays": 281,
+      "rating_deviation": 78,
+      "verified_at": "2026-12-12T16:34:45.935Z"
+    },
+    {
+      "id": "60c2be4c-9b32-5c33-a4bc-04d33967aca5",
+      "fen": "r1k1q2r/1p6/p3p1Q1/b2bPPB1/7p/P7/1P4PP/3R1R1K w - - 3 24",
+      "solution_moves": [
+        "Rxd5",
+        "Qxg6",
+        "Rc5+",
+        "Kb8",
+        "fxg6"
+      ],
+      "solution_uci": [
+        "d1d5",
+        "e8g6",
+        "d5c5",
+        "c8b8",
+        "f5g6"
+      ],
+      "rating": 2401,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "advantage",
+        "fork",
+        "intermezzo",
+        "long",
+        "master",
+        "middlegame",
+        "sacrifice"
+      ],
+      "explanation": "The source classifies this position with the themes fork, sacrifice. Its principal line is Rxd5 Qxg6 Rc5+ Kb8 fxg6. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "15mkS",
+      "source_url": "https://lichess.org/training/15mkS",
+      "source_game_url": "https://lichess.org/game/eCObSJup/black#46",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle 15mkS (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "d1d5",
+        "score_cp": 548,
+        "mate": null
+      },
+      "positionIdentity": "r1k1q2r/1p6/p3p1Q1/b2bPPB1/7p/P7/1P4PP/3R1R1K w - -",
+      "primaryTheme": "fork",
+      "popularity": 100,
+      "plays": 544,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:34:46.958Z"
+    },
+    {
+      "id": "ed3e56cc-4356-5997-8f8d-ab1c10d61994",
+      "fen": "7r/5pk1/p5R1/2N5/2P1pn2/2P2QPq/PP3P2/4R1K1 b - - 0 34",
+      "solution_moves": [
+        "fxg6",
+        "Ne6+",
+        "Kg8",
+        "Nxf4",
+        "Qh2+",
+        "Kf1",
+        "exf3"
+      ],
+      "solution_uci": [
+        "f7g6",
+        "c5e6",
+        "g7g8",
+        "e6f4",
+        "h3h2",
+        "g1f1",
+        "e4f3"
+      ],
+      "rating": 2744,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "crushing",
+        "hangingPiece",
+        "middlegame",
+        "veryLong"
+      ],
+      "explanation": "The source classifies this position with the theme hanging piece. Its principal line is fxg6 Ne6+ Kg8 Nxf4 Qh2+ Kf1 exf3. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "2sTUG",
+      "source_url": "https://lichess.org/training/2sTUG",
+      "source_game_url": "https://lichess.org/game/o5nebBON#67",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle 2sTUG (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "f7g6",
+        "score_cp": 754,
+        "mate": null
+      },
+      "positionIdentity": "7r/5pk1/p5R1/2N5/2P1pn2/2P2QPq/PP3P2/4R1K1 b - -",
+      "primaryTheme": "hangingPiece",
+      "popularity": 97,
+      "plays": 412,
+      "rating_deviation": 94,
+      "verified_at": "2026-12-12T16:34:47.010Z"
+    },
+    {
+      "id": "f0a4938a-1968-5384-ac44-fdcae89d30cb",
+      "fen": "4rk2/1p4R1/8/p2p3P/2b1q3/2P1p1Q1/6P1/4K3 w - - 1 39",
+      "solution_moves": [
+        "Rg8+",
+        "Ke7",
+        "Qc7+",
+        "Kf6",
+        "Qg7+",
+        "Ke6",
+        "Rxe8+"
+      ],
+      "solution_uci": [
+        "g7g8",
+        "f8e7",
+        "g3c7",
+        "e7f6",
+        "c7g7",
+        "f6e6",
+        "g8e8"
+      ],
+      "rating": 2222,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "crushing",
+        "endgame",
+        "exposedKing",
+        "interference",
+        "veryLong"
+      ],
+      "explanation": "The source classifies this position with the themes exposed king, interference. Its principal line is Rg8+ Ke7 Qc7+ Kf6 Qg7+ Ke6 Rxe8+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "DgSo8",
+      "source_url": "https://lichess.org/training/DgSo8",
+      "source_game_url": "https://lichess.org/game/Nzf9VMok/black#76",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle DgSo8 (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "g7g8",
+        "score_cp": 906,
+        "mate": null
+      },
+      "positionIdentity": "4rk2/1p4R1/8/p2p3P/2b1q3/2P1p1Q1/6P1/4K3 w - -",
+      "primaryTheme": "interference",
+      "popularity": 91,
+      "plays": 1638,
+      "rating_deviation": 77,
+      "verified_at": "2026-12-12T16:34:47.276Z"
+    },
+    {
+      "id": "7010b99e-b853-5aaa-a611-606604ea3dda",
+      "fen": "2r2rk1/pb4pp/1q1pp3/2p3N1/2P5/P3Q3/1P3nPP/2KRR3 w - - 0 19",
+      "solution_moves": [
+        "Qxe6+",
+        "Kh8",
+        "Nf7+",
+        "Rxf7",
+        "Qxc8+",
+        "Bxc8",
+        "Re8+",
+        "Rf8",
+        "Rxf8#"
+      ],
+      "solution_uci": [
+        "e3e6",
+        "g8h8",
+        "g5f7",
+        "f8f7",
+        "e6c8",
+        "b7c8",
+        "e1e8",
+        "f7f8",
+        "e8f8"
+      ],
+      "rating": 2574,
+      "category": "Checkmate",
+      "difficulty": "Expert",
+      "themes": [
+        "backRankMate",
+        "clearance",
+        "deflection",
+        "fork",
+        "mate",
+        "mateIn5",
+        "middlegame",
+        "sacrifice",
+        "veryLong"
+      ],
+      "explanation": "The source classifies this position with the themes back rank mate, clearance, deflection, fork, mate, mate in 5, sacrifice. Its principal line is Qxe6+ Kh8 Nf7+ Rxf7 Qxc8+ Bxc8 Re8+ Rf8 Rxf8#. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "QVzMZ",
+      "source_url": "https://lichess.org/training/QVzMZ",
+      "source_game_url": "https://lichess.org/game/87C5rjrM/black#36",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle QVzMZ (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "e3e6",
+        "score_cp": null,
+        "mate": 5
+      },
+      "positionIdentity": "2r2rk1/pb4pp/1q1pp3/2p3N1/2P5/P3Q3/1P3nPP/2KRR3 w - -",
+      "primaryTheme": "mate",
+      "popularity": 100,
+      "plays": 1203,
+      "rating_deviation": 91,
+      "verified_at": "2026-12-12T16:34:47.354Z"
+    },
+    {
+      "id": "400f3abd-2b21-5591-8b44-ce19ee7b6122",
+      "fen": "6k1/R3Rp2/1p1Kb2p/6pP/8/Pr6/8/8 w - - 1 37",
+      "solution_moves": [
+        "Re8+",
+        "Kg7",
+        "Rxe6",
+        "Rd3+",
+        "Kc6"
+      ],
+      "solution_uci": [
+        "e7e8",
+        "g8g7",
+        "e8e6",
+        "b3d3",
+        "d6c6"
+      ],
+      "rating": 2240,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "advantage",
+        "endgame",
+        "long",
+        "pin"
+      ],
+      "explanation": "The source classifies this position with the theme pin. Its principal line is Re8+ Kg7 Rxe6 Rd3+ Kc6. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "1Thr9",
+      "source_url": "https://lichess.org/training/1Thr9",
+      "source_game_url": "https://lichess.org/game/V9TlK1oG/black#72",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle 1Thr9 (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "e7e8",
+        "score_cp": 600,
+        "mate": null
+      },
+      "positionIdentity": "6k1/R3Rp2/1p1Kb2p/6pP/8/Pr6/8/8 w - -",
+      "primaryTheme": "pin",
+      "popularity": 100,
+      "plays": 771,
+      "rating_deviation": 79,
+      "verified_at": "2026-12-12T16:34:47.721Z"
+    },
+    {
+      "id": "43f1950a-f698-5266-a264-b3a6a0a53442",
+      "fen": "8/8/8/2pkrRP1/8/6K1/8/8 w - - 3 63",
+      "solution_moves": [
+        "Kf4",
+        "Rxf5+",
+        "Kxf5",
+        "Kd6",
+        "Kf6",
+        "c4",
+        "g6",
+        "c3",
+        "g7",
+        "c2",
+        "g8=Q",
+        "c1=Q",
+        "Qd8+"
+      ],
+      "solution_uci": [
+        "g3f4",
+        "e5f5",
+        "f4f5",
+        "d5d6",
+        "f5f6",
+        "c5c4",
+        "g5g6",
+        "c4c3",
+        "g6g7",
+        "c3c2",
+        "g7g8q",
+        "c2c1q",
+        "g8d8"
+      ],
+      "rating": 2232,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "advancedPawn",
+        "crushing",
+        "endgame",
+        "master",
+        "promotion",
+        "rookEndgame",
+        "veryLong"
+      ],
+      "explanation": "The source classifies this position with the theme promotion. Its principal line is Kf4 Rxf5+ Kxf5 Kd6 Kf6 c4 g6 c3 g7 c2 g8=Q c1=Q Qd8+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "iTrZu",
+      "source_url": "https://lichess.org/training/iTrZu",
+      "source_game_url": "https://lichess.org/game/Dv7NCnZS/black#124",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle iTrZu (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "g3f4",
+        "score_cp": 766,
+        "mate": null
+      },
+      "positionIdentity": "8/8/8/2pkrRP1/8/6K1/8/8 w - -",
+      "primaryTheme": "promotion",
+      "popularity": 100,
+      "plays": 666,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:34:49.159Z"
+    },
+    {
+      "id": "a61074d1-f9db-55ab-9ba4-1a983dc8d5d9",
+      "fen": "8/5p2/6p1/1p1k1p1p/1P6/3KP2P/5PP1/8 w - - 0 44",
+      "solution_moves": [
+        "h4",
+        "Ke5",
+        "f4+",
+        "Kd5",
+        "Kc3",
+        "Ke4",
+        "Kd2",
+        "f6",
+        "Ke2",
+        "Kd5",
+        "Kd3"
+      ],
+      "solution_uci": [
+        "h3h4",
+        "d5e5",
+        "f2f4",
+        "e5d5",
+        "d3c3",
+        "d5e4",
+        "c3d2",
+        "f7f6",
+        "d2e2",
+        "e4d5",
+        "e2d3"
+      ],
+      "rating": 2853,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "crushing",
+        "defensiveMove",
+        "endgame",
+        "pawnEndgame",
+        "quietMove",
+        "veryLong"
+      ],
+      "explanation": "The source classifies this position with the themes defensive move, quiet move. Its principal line is h4 Ke5 f4+ Kd5 Kc3 Ke4 Kd2 f6 Ke2 Kd5 Kd3. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "o2kvS",
+      "source_url": "https://lichess.org/training/o2kvS",
+      "source_game_url": "https://lichess.org/game/AsyTrqES/black#86",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle o2kvS (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "h3h4",
+        "score_cp": 226,
+        "mate": null
+      },
+      "positionIdentity": "8/5p2/6p1/1p1k1p1p/1P6/3KP2P/5PP1/8 w - -",
+      "primaryTheme": "quietMove",
+      "popularity": 100,
+      "plays": 368,
+      "rating_deviation": 103,
+      "verified_at": "2026-12-12T16:34:49.600Z"
+    },
+    {
+      "id": "bc4f52bb-e1a0-51f8-8548-7c7d923bdc08",
+      "fen": "3r3k/1r1P1pp1/4q2p/p2Qp2P/2P3R1/5P2/1PKR2P1/8 b - - 4 41",
+      "solution_moves": [
+        "Rbxd7",
+        "Qxe6",
+        "Rxd2+"
+      ],
+      "solution_uci": [
+        "b7d7",
+        "d5e6",
+        "d7d2"
+      ],
+      "rating": 2032,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "crushing",
+        "endgame",
+        "sacrifice",
+        "short"
+      ],
+      "explanation": "The source classifies this position with the theme sacrifice. Its principal line is Rbxd7 Qxe6 Rxd2+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "NIpAY",
+      "source_url": "https://lichess.org/training/NIpAY",
+      "source_game_url": "https://lichess.org/game/9nj44CKj#81",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle NIpAY (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "b7d7",
+        "score_cp": 759,
+        "mate": null
+      },
+      "positionIdentity": "3r3k/1r1P1pp1/4q2p/p2Qp2P/2P3R1/5P2/1PKR2P1/8 b - -",
+      "primaryTheme": "sacrifice",
+      "popularity": 100,
+      "plays": 1066,
+      "rating_deviation": 77,
+      "verified_at": "2026-12-12T16:34:50.155Z"
+    },
+    {
+      "id": "2aeeb771-8513-5a12-8f48-662d18547903",
+      "fen": "2rqk1nr/Q2bppbp/4n3/5N2/2P3p1/B1N1P3/P2P1PPP/R3KB1R b KQk - 2 12",
+      "solution_moves": [
+        "Bxc3",
+        "dxc3",
+        "Ra8",
+        "Qb7",
+        "Rxa3"
+      ],
+      "solution_uci": [
+        "g7c3",
+        "d2c3",
+        "c8a8",
+        "a7b7",
+        "a8a3"
+      ],
+      "rating": 2183,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "advantage",
+        "long",
+        "opening",
+        "skewer"
+      ],
+      "explanation": "The source classifies this position with the theme skewer. Its principal line is Bxc3 dxc3 Ra8 Qb7 Rxa3. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "W8zQU",
+      "source_url": "https://lichess.org/training/W8zQU",
+      "source_game_url": "https://lichess.org/game/09jF9Vh4#23",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle W8zQU (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "g7c3",
+        "score_cp": 396,
+        "mate": null
+      },
+      "positionIdentity": "2rqk1nr/Q2bppbp/4n3/5N2/2P3p1/B1N1P3/P2P1PPP/R3KB1R b KQk -",
+      "primaryTheme": "skewer",
+      "popularity": 100,
+      "plays": 131,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:34:53.880Z"
+    },
+    {
+      "id": "a9ebed18-e5c2-5311-b2c1-d428b0d8efac",
+      "fen": "8/p3kp1N/1p2b1p1/2p5/2P2P2/1P2P3/P6P/2K5 b - - 0 30",
+      "solution_moves": [
+        "f6",
+        "e4",
+        "Bg8",
+        "Nxf6",
+        "Kxf6"
+      ],
+      "solution_uci": [
+        "f7f6",
+        "e3e4",
+        "e6g8",
+        "h7f6",
+        "e7f6"
+      ],
+      "rating": 2218,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "clearance",
+        "crushing",
+        "endgame",
+        "long",
+        "quietMove",
+        "trappedPiece"
+      ],
+      "explanation": "The source classifies this position with the themes clearance, quiet move, trapped piece. Its principal line is f6 e4 Bg8 Nxf6 Kxf6. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "K0MGS",
+      "source_url": "https://lichess.org/training/K0MGS",
+      "source_game_url": "https://lichess.org/game/qH3EJM5X#59",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle K0MGS (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "f7f6",
+        "score_cp": 384,
+        "mate": null
+      },
+      "positionIdentity": "8/p3kp1N/1p2b1p1/2p5/2P2P2/1P2P3/P6P/2K5 b - -",
+      "primaryTheme": "trappedPiece",
+      "popularity": 94,
+      "plays": 6193,
+      "rating_deviation": 77,
+      "verified_at": "2026-12-12T16:34:54.920Z"
+    },
+    {
+      "id": "ce4ed83a-9b67-5a8b-a408-c9fdce294848",
+      "fen": "3R4/8/8/5pp1/1P1r4/5Q1P/1k4K1/3q4 w - - 4 62",
+      "solution_moves": [
+        "Qxd1",
+        "Rxd1",
+        "Rxd1"
+      ],
+      "solution_uci": [
+        "f3d1",
+        "d4d1",
+        "d8d1"
+      ],
+      "rating": 2097,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "crushing",
+        "endgame",
+        "short",
+        "xRayAttack"
+      ],
+      "explanation": "The source classifies this position with the theme x ray attack. Its principal line is Qxd1 Rxd1 Rxd1. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "2mWIB",
+      "source_url": "https://lichess.org/training/2mWIB",
+      "source_game_url": "https://lichess.org/game/2AO8hXhS/black#122",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle 2mWIB (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "f3d1",
+        "score_cp": 864,
+        "mate": null
+      },
+      "positionIdentity": "3R4/8/8/5pp1/1P1r4/5Q1P/1k4K1/3q4 w - -",
+      "primaryTheme": "xRayAttack",
+      "popularity": 81,
+      "plays": 314,
+      "rating_deviation": 77,
+      "verified_at": "2026-12-12T16:34:55.339Z"
+    },
+    {
+      "id": "f0aec8c8-6a86-527b-b5d1-333dd01c993b",
+      "fen": "8/8/8/5kpK/7p/6P1/7P/8 b - - 0 52",
+      "solution_moves": [
+        "h3",
+        "Kh6",
+        "Kg4",
+        "Kg6",
+        "Kf3",
+        "Kxg5",
+        "Kg2",
+        "Kf4",
+        "Kxh2",
+        "Kf3",
+        "Kg1",
+        "g4",
+        "h2"
+      ],
+      "solution_uci": [
+        "h4h3",
+        "h5h6",
+        "f5g4",
+        "h6g6",
+        "g4f3",
+        "g6g5",
+        "f3g2",
+        "g5f4",
+        "g2h2",
+        "f4f3",
+        "h2g1",
+        "g3g4",
+        "h3h2"
+      ],
+      "rating": 2076,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "advancedPawn",
+        "crushing",
+        "endgame",
+        "pawnEndgame",
+        "veryLong",
+        "zugzwang"
+      ],
+      "explanation": "The source classifies this position with the theme zugzwang. Its principal line is h3 Kh6 Kg4 Kg6 Kf3 Kxg5 Kg2 Kf4 Kxh2 Kf3 Kg1 g4 h2. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "eVK68",
+      "source_url": "https://lichess.org/training/eVK68",
+      "source_game_url": "https://lichess.org/game/2OmbKTeC#103",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle eVK68 (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "h4h3",
+        "score_cp": 537,
+        "mate": null
+      },
+      "positionIdentity": "8/8/8/5kpK/7p/6P1/7P/8 b - -",
+      "primaryTheme": "zugzwang",
+      "popularity": 96,
+      "plays": 1835,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:34:55.731Z"
+    },
+    {
+      "id": "c4c8acd7-8ae2-52b8-939f-79cf972d37a9",
+      "fen": "6k1/5r2/2b4p/1pn1B3/2p5/2P1K3/1PB3P1/3R4 w - - 3 48",
+      "solution_moves": [
+        "Rd8+",
+        "Rf8",
+        "Rxf8+",
+        "Kxf8",
+        "Bd6+"
+      ],
+      "solution_uci": [
+        "d1d8",
+        "f7f8",
+        "d8f8",
+        "g8f8",
+        "e5d6"
+      ],
+      "rating": 2118,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "attraction",
+        "crushing",
+        "endgame",
+        "exposedKing",
+        "long",
+        "master"
+      ],
+      "explanation": "The source classifies this position with the themes attraction, exposed king. Its principal line is Rd8+ Rf8 Rxf8+ Kxf8 Bd6+. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "9qsPR",
+      "source_url": "https://lichess.org/training/9qsPR",
+      "source_game_url": "https://lichess.org/game/dS57zeWc/black#94",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle 9qsPR (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "d1d8",
+        "score_cp": 573,
+        "mate": null
+      },
+      "positionIdentity": "6k1/5r2/2b4p/1pn1B3/2p5/2P1K3/1PB3P1/3R4 w - -",
+      "primaryTheme": "attraction",
+      "popularity": 94,
+      "plays": 6092,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:34:56.761Z"
+    },
+    {
+      "id": "9f481129-640b-5741-8fb0-6d3192021eb9",
+      "fen": "2kr3r/ppp2ppp/8/3P3q/P2p4/2N3QP/1Pn3P1/R4RK1 w - - 0 17",
+      "solution_moves": [
+        "Nb5",
+        "Rd7",
+        "Rac1",
+        "Qg6",
+        "Qxg6",
+        "hxg6",
+        "Rxc2"
+      ],
+      "solution_uci": [
+        "c3b5",
+        "d8d7",
+        "a1c1",
+        "h5g6",
+        "g3g6",
+        "h7g6",
+        "c1c2"
+      ],
+      "rating": 2078,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "advantage",
+        "capturingDefender",
+        "middlegame",
+        "veryLong"
+      ],
+      "explanation": "The source classifies this position with the theme capturing defender. Its principal line is Nb5 Rd7 Rac1 Qg6 Qxg6 hxg6 Rxc2. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "i5GzV",
+      "source_url": "https://lichess.org/training/i5GzV",
+      "source_game_url": "https://lichess.org/game/GZw9XKZL/black#32",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle i5GzV (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "c3b5",
+        "score_cp": 285,
+        "mate": null
+      },
+      "positionIdentity": "2kr3r/ppp2ppp/8/3P3q/P2p4/2N3QP/1Pn3P1/R4RK1 w - -",
+      "primaryTheme": "capturingDefender",
+      "popularity": 92,
+      "plays": 3915,
+      "rating_deviation": 75,
+      "verified_at": "2026-12-12T16:34:58.278Z"
+    },
+    {
+      "id": "0b930e6b-87db-575f-b748-a78322464fc1",
+      "fen": "4R3/8/8/8/5p1P/8/3pbK2/3k4 b - - 0 55",
+      "solution_moves": [
+        "Bg4",
+        "Rg8",
+        "Kc2",
+        "Rxg4",
+        "d1=Q"
+      ],
+      "solution_uci": [
+        "e2g4",
+        "e8g8",
+        "d1c2",
+        "g8g4",
+        "d2d1q"
+      ],
+      "rating": 2677,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "advancedPawn",
+        "clearance",
+        "crushing",
+        "endgame",
+        "long",
+        "promotion",
+        "quietMove"
+      ],
+      "explanation": "The source classifies this position with the themes clearance, promotion, quiet move. Its principal line is Bg4 Rg8 Kc2 Rxg4 d1=Q. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "uJ7nG",
+      "source_url": "https://lichess.org/training/uJ7nG",
+      "source_game_url": "https://lichess.org/game/oI5jlxXL#109",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle uJ7nG (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "e2g4",
+        "score_cp": 436,
+        "mate": null
+      },
+      "positionIdentity": "4R3/8/8/8/5p1P/8/3pbK2/3k4 b - -",
+      "primaryTheme": "clearance",
+      "popularity": 95,
+      "plays": 366,
+      "rating_deviation": 96,
+      "verified_at": "2026-12-12T16:34:58.777Z"
+    },
+    {
+      "id": "228baa94-cf41-57a2-89cd-2748c1b1d50d",
+      "fen": "2k5/p2n4/2p3Q1/6Bp/P1PP2p1/2q3P1/2N1r2P/2R3K1 b - - 7 37",
+      "solution_moves": [
+        "Qf3",
+        "Qg8+",
+        "Nf8",
+        "Qxf8+",
+        "Qxf8"
+      ],
+      "solution_uci": [
+        "c3f3",
+        "g6g8",
+        "d7f8",
+        "g8f8",
+        "f3f8"
+      ],
+      "rating": 2150,
+      "category": "Tactical",
+      "difficulty": "Expert",
+      "themes": [
+        "crushing",
+        "defensiveMove",
+        "long",
+        "middlegame"
+      ],
+      "explanation": "The source classifies this position with the theme defensive move. Its principal line is Qf3 Qg8+ Nf8 Qxf8+ Qxf8. The Lichess puzzle dataset states that solver moves are only-moves; mate-in-one puzzles, which may have multiple accepted solutions, are excluded from this catalog.",
+      "source": "lichess-puzzle-database",
+      "source_id": "RCkFS",
+      "source_url": "https://lichess.org/training/RCkFS",
+      "source_game_url": "https://lichess.org/game/CxqouSGL#73",
+      "source_license": "CC0-1.0",
+      "attribution": "Lichess open puzzle database, puzzle RCkFS (CC0 1.0)",
+      "is_verified": true,
+      "is_active": true,
+      "engine_verification": {
+        "engine": "Stockfish 19.0.1 single-threaded",
+        "depth": 16,
+        "best_move_uci": "c3f3",
+        "score_cp": 767,
+        "mate": null
+      },
+      "positionIdentity": "2k5/p2n4/2p3Q1/6Bp/P1PP2p1/2q3P1/2N1r2P/2R3K1 b - -",
+      "primaryTheme": "defensiveMove",
+      "popularity": 100,
+      "plays": 675,
+      "rating_deviation": 76,
+      "verified_at": "2026-12-12T16:34:59.796Z"
+    }
+  ]
+}
