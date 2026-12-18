@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n/context';
 import { supabase } from '@/lib/supabase/client';
-import { Search, UserPlus, Clock, X, Check, AlertCircle, Sparkles, Copy, Link2 } from 'lucide-react';
+import { Search, UserPlus, Clock, X, Check, AlertCircle, Sparkles, Copy, Link2, ChevronDown } from 'lucide-react';
 
 interface PlayerProfile {
   id: string;
@@ -70,6 +70,7 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
   const [selectedColor, setSelectedColor] = useState('random');
 
   const [sentInvitations, setSentInvitations] = useState<GameInvitation[]>([]);
+  const [sentInvitationsOpen, setSentInvitationsOpen] = useState(false);
   const [receivedInvitations, setReceivedInvitations] = useState<GameInvitation[]>([]);
   const [loadingInvites, setLoadingInvites] = useState(false);
   const [invitationLoadError, setInvitationLoadError] = useState<string | null>(null);
@@ -84,6 +85,7 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const invitationRequestRef = useRef(0);
   const hasLoadedInvitationsRef = useRef(false);
+  const sentInvitationsToggleRef = useRef<HTMLButtonElement>(null);
 
   const fetchInvitations = useCallback(async () => {
     if (!user) return;
@@ -162,6 +164,24 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
     const interval = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(interval);
   }, [hasPendingInvitations, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) setSentInvitationsOpen(false);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!sentInvitationsOpen) return;
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSentInvitationsOpen(false);
+        sentInvitationsToggleRef.current?.focus();
+      }
+    };
+
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [sentInvitationsOpen]);
 
   useEffect(() => {
     if (!searchQuery || searchQuery.trim().length < 2) {
@@ -315,28 +335,36 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto backdrop-blur-sm" role="dialog" aria-modal="true">
-      <div className="relative w-full max-w-2xl rounded-3xl bg-background-secondary border border-text-secondary/20 p-6 md:p-8 shadow-2xl text-text-primary my-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black/75 p-3 backdrop-blur-sm sm:p-4">
+      <div
+        className="relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-text-secondary/20 bg-background-secondary p-4 text-text-primary shadow-2xl sm:p-6 md:p-8"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="play-friend-modal-title"
+      >
 
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-text-secondary/15 mb-6">
+        <div className="mb-5 flex shrink-0 items-center justify-between gap-3 border-b border-text-secondary/15 pb-4 sm:mb-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-accent/20 flex items-center justify-center text-accent">
               <UserPlus className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-xl font-bold">Play a Friend</h2>
+              <h2 id="play-friend-modal-title" className="text-xl font-bold">Play a Friend</h2>
               <p className="text-xs text-text-secondary">Invite by username or share a challenge link.</p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-background-tertiary flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-background transition-colors"
+            aria-label="Close Play a Friend"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-background-tertiary text-text-secondary transition-colors hover:bg-background hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
+        <div className="min-h-0 flex-1 overflow-y-auto pe-1">
         {error && (
           <div className="mb-4 p-3.5 bg-red-500/20 border border-red-500/40 rounded-xl text-red-300 text-sm flex items-center gap-2.5">
             <AlertCircle className="w-4 h-4 shrink-0" />
@@ -660,64 +688,126 @@ export default function PlayAFriendModal({ isOpen, onClose }: { isOpen: boolean;
 
         {/* Sent invitations, including recently accepted games */}
         {sentInvitations.length > 0 && (
-          <div className="mt-8 pt-6 border-t border-text-secondary/15">
-            <h3 className="text-sm font-bold text-text-secondary mb-3 flex items-center gap-2">
-              <Clock className="w-4 h-4 text-accent" />
-              Sent Invitations ({sentInvitations.length})
-            </h3>
-            <div className="space-y-2">
-              {sentInvitations.map((inv) => {
-                const acceptedGameId = inv.status === 'accepted' ? inv.game_id : null;
-                const expiry = inv.status === 'pending' ? getInvitationExpiry(inv.expires_at, now) : null;
-                const createdAt = formatInvitationDate(inv.created_at, language);
-                return (
-                  <div key={inv.id} className="flex items-center justify-between bg-background-tertiary p-3 rounded-xl border border-text-secondary/10">
-                    <div>
-                      <p className="text-sm font-semibold text-text-primary">
-                        Invited <strong className="text-accent">@{inv.receiver?.username || 'Player'}</strong> ({inv.time_control})
-                      </p>
-                      <p className="text-xs text-text-secondary">
-                        {acceptedGameId
-                          ? 'Invitation accepted'
-                          : expiry?.expired
-                            ? t('invitationExpired')
-                            : 'Waiting for response…'}
-                      </p>
-                      {createdAt && (
-                        <p className="text-xs text-text-secondary">
-                          {t('invitationCreatedAt')}: {createdAt}
-                        </p>
-                      )}
-                      {expiry && !expiry.expired && (
-                        <p className="text-xs text-accent">
-                          {t('invitationExpiresIn')} {expiry.countdown}
-                        </p>
-                      )}
-                    </div>
-                    {acceptedGameId ? (
-                      <Link
-                        href={`/game/${encodeURIComponent(acceptedGameId)}`}
-                        onClick={onClose}
-                        className="px-3 py-1.5 bg-accent text-white text-xs font-semibold rounded-lg"
-                      >
-                        Play
-                      </Link>
-                    ) : (
-                      <button
-                        onClick={() => void handleRespond(inv.id, 'cancel')}
-                        disabled={submitting || Boolean(expiry?.expired)}
-                        className="px-3 py-1.5 bg-background hover:bg-red-500/20 text-text-secondary hover:text-red-300 text-xs font-semibold rounded-lg border border-text-secondary/20 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        Cancel Invite
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          <section className="mt-6 border-t border-text-secondary/15 pt-4 sm:mt-8 sm:pt-5">
+            <button
+              ref={sentInvitationsToggleRef}
+              type="button"
+              onClick={() => setSentInvitationsOpen((open) => !open)}
+              aria-expanded={sentInvitationsOpen}
+              aria-controls="sent-invitations-panel"
+              className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-text-secondary/15 bg-background-tertiary px-3 py-2.5 text-start text-sm font-semibold text-text-primary transition-colors hover:border-accent/40 hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <Clock className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                <span>{t('sentInvitations')} ({sentInvitations.length})</span>
+              </span>
+              <ChevronDown
+                className={`h-4 w-4 shrink-0 text-text-secondary transition-transform ${sentInvitationsOpen ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
+            {sentInvitationsOpen && (
+              <div
+                id="sent-invitations-panel"
+                role="region"
+                aria-labelledby="sent-invitations-heading"
+                className="mt-3 overflow-hidden rounded-2xl border border-text-secondary/15 bg-background-secondary shadow-lg"
+              >
+                <div className="flex items-center justify-between gap-3 border-b border-text-secondary/10 px-3 py-2.5 sm:px-4">
+                  <h3 id="sent-invitations-heading" className="text-sm font-bold text-text-primary">
+                    {t('sentInvitations')}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSentInvitationsOpen(false);
+                      sentInvitationsToggleRef.current?.focus();
+                    }}
+                    aria-label={t('closeSentInvitations')}
+                    title={t('closeSentInvitations')}
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-text-secondary transition-colors hover:bg-background-tertiary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+                <div
+                  role="group"
+                  aria-label={t('sentInvitations')}
+                  tabIndex={0}
+                  className="max-h-64 space-y-2 overflow-y-auto overscroll-contain p-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:p-3"
+                >
+                  {sentInvitations.map((inv) => {
+                    const acceptedGameId = inv.status === 'accepted' ? inv.game_id : null;
+                    const expiry = inv.status === 'pending' ? getInvitationExpiry(inv.expires_at, now) : null;
+                    const createdAt = formatInvitationDate(inv.created_at, language);
+                    const statusText = acceptedGameId
+                      ? t('notificationInvitationAccepted')
+                      : expiry?.expired
+                        ? t('invitationExpired')
+                        : t('notificationWaiting');
+                    return (
+                      <div key={inv.id} className="flex flex-col gap-2 rounded-xl border border-text-secondary/10 bg-background-tertiary p-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="min-w-0 flex-1">
+                          <p className="flex flex-wrap items-baseline gap-x-1.5 text-sm font-semibold text-text-primary">
+                            <span>{t('sentInvitationTo')}</span>
+                            <strong className="break-words text-accent" dir="ltr">@{inv.receiver?.username || 'Player'}</strong>
+                            <span className="text-text-secondary" aria-hidden="true">·</span>
+                            <span className="whitespace-nowrap" dir="ltr">{inv.time_control}</span>
+                          </p>
+                          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                            <span
+                              className={`rounded-full px-2 py-0.5 font-medium ${
+                                acceptedGameId
+                                  ? 'bg-green-500/10 text-green-700 dark:text-green-300'
+                                  : expiry?.expired
+                                    ? 'bg-red-500/10 text-red-700 dark:text-red-300'
+                                    : 'bg-accent/10 text-accent'
+                              }`}
+                            >
+                              {statusText}
+                            </span>
+                            {createdAt && (
+                              <span className="text-text-secondary">
+                                {t('invitationCreatedAt')}: {createdAt}
+                              </span>
+                            )}
+                            {expiry && !expiry.expired && (
+                              <span className="text-accent">
+                                {t('invitationExpiresIn')} {expiry.countdown}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 items-center justify-end">
+                          {acceptedGameId ? (
+                            <Link
+                              href={`/game/${encodeURIComponent(acceptedGameId)}`}
+                              onClick={onClose}
+                              className="inline-flex min-h-9 items-center rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background-tertiary"
+                            >
+                              {t('play')}
+                            </Link>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => void handleRespond(inv.id, 'cancel')}
+                              disabled={submitting || Boolean(expiry?.expired)}
+                              className="min-h-9 rounded-lg border border-text-secondary/20 bg-background px-3 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:bg-red-500/10 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                            >
+                              {t('cancelSentInvitation')}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </section>
         )}
 
+        </div>
       </div>
     </div>
   );
