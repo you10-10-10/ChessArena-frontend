@@ -23,6 +23,7 @@ const MIGRATION_FILES = [
   '../sql/puzzle_public_catalog_view.sql',
   '../sql/game_invitations.sql',
   '../sql/shareable_game_challenges.sql',
+  '../sql/game_read_access.sql',
 ];
 
 const APPLICATION_RELATIONS = [

@@ -91,14 +91,14 @@ Use the value shown by your Supabase Dashboard if your project uses a custom Aut
 
 ## Database
 
-The database migration runner is intentionally pinned to ChessArena staging (`hyrywxocvjnbdzwojfds`). It does not load `.env.local` and does not accept `DATABASE_URL`, `POSTGRES_URL`, or `SUPABASE_DB_URL`. Before running it, provide these process environment variables:
+The only supported migration workflow is the guarded, Staging-pinned runner
+documented in [`scripts/migrate/README.md`](scripts/migrate/README.md). It does
+not load `.env.local`; follow that runbook for the required process environment,
+static preflight, read-only database check, and explicit apply gate. Both
+`npm run db:migrate:staging` and its `npm run db:migrate` alias require the
+Staging identity checks and `ALLOW_STAGING_MIGRATE=1`.
 
-- `CHESSARENA_STAGING_PROJECT_REF=hyrywxocvjnbdzwojfds`
-- `STAGING_DATABASE_HOST=aws-1-eu-north-1.pooler.supabase.com` (the runner rejects any other hostname)
-- `STAGING_DATABASE_PASSWORD`: the staging database password, supplied from an approved secret store and never printed or committed
-- `STAGING_DATABASE_SSL_CA`: path to the downloaded Supabase database CA certificate
-
-The runner fixes the database name, port, and project-scoped username in code, verifies the TLS certificate, and rejects other project references and generic connection URLs. It applies the following files in one transaction: `sql/schema.sql`, `sql/fix_matchmaking_and_seed_puzzles.sql`, `sql/player_intelligence.sql`, `sql/verified_puzzles_seed.sql`, `sql/puzzle_security_and_progress.sql`, `sql/game_invitations.sql`, and `sql/shareable_game_challenges.sql`. It must not be run until the complete sequence, target, and recovery plan have separate approval.
+The runner fixes the database name, port, and project-scoped username in code, verifies the TLS certificate, and rejects other project references and generic connection URLs. It applies the following files in one transaction: `sql/schema.sql`, `sql/fix_matchmaking_and_seed_puzzles.sql`, `sql/player_intelligence.sql`, `sql/verified_puzzles_seed.sql`, `sql/puzzle_security_and_progress.sql`, `sql/puzzle_public_catalog_view.sql`, `sql/game_invitations.sql`, `sql/shareable_game_challenges.sql`, and `sql/game_read_access.sql`. It must not be run until the complete sequence, target, and recovery plan have separate approval.
 
 ```bash
 npm run db:migrate

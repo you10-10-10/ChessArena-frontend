@@ -105,6 +105,27 @@ describe('game invitation API', () => {
     });
   });
 
+  it('returns a conflict when the database rejects a duplicate active invitation', async () => {
+    rpc.mockResolvedValue({
+      data: null,
+      error: {
+        code: 'P0001',
+        message: 'An active invitation already exists between you and this player',
+      },
+    });
+
+    const response = await POST(new Request('http://localhost/api/invitations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ recipientUsername: 'FriendName' }),
+    }));
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toEqual({
+      error: 'An active invitation already exists between you and this player',
+    });
+  });
+
   it('explains when the signed-in account has no player profile', async () => {
     rpc.mockResolvedValue({
       data: null,
@@ -124,7 +145,7 @@ describe('game invitation API', () => {
 
   it('normalizes an accepted invitation game ID for navigation', async () => {
     rpc.mockResolvedValue({
-      data: { status: 'accepted', game_id: gameId },
+      data: { status: 'accepted', gameId },
       error: null,
     });
 
@@ -139,7 +160,42 @@ describe('game invitation API', () => {
     const payload = await response.json();
 
     expect(response.status).toBe(200);
-    expect(payload).toEqual({ status: 'accepted', game_id: gameId, gameId });
+    expect(payload).toEqual({ status: 'accepted', gameId });
+    expect(rpc).toHaveBeenCalledWith('respond_game_invitation', {
+      p_invitation_id: '00000000-0000-4000-8000-000000000003',
+      p_action: 'accept',
+    });
+  });
+
+  it('loads the accepted game ID when the RPC response omits it', async () => {
+    rpc.mockResolvedValue({ data: { status: 'accepted' }, error: null });
+    const invitationQuery = {
+      select: jest.fn(),
+      eq: jest.fn(),
+      maybeSingle: jest.fn().mockResolvedValue({
+        data: { game_id: gameId },
+        error: null,
+      }),
+    };
+    invitationQuery.select.mockReturnValue(invitationQuery);
+    invitationQuery.eq.mockReturnValue(invitationQuery);
+    const from = jest.fn().mockReturnValue(invitationQuery);
+    setupClient({ from });
+
+    const response = await PATCH(new Request('http://localhost/api/invitations', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        invitationId: '00000000-0000-4000-8000-000000000003',
+        action: 'accept',
+      }),
+    }));
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({ status: 'accepted', gameId });
+    expect(from).toHaveBeenCalledWith('game_invitations');
+    expect(invitationQuery.eq).toHaveBeenNthCalledWith(1, 'id', '00000000-0000-4000-8000-000000000003');
+    expect(invitationQuery.eq).toHaveBeenNthCalledWith(2, 'receiver_id', userId);
   });
 
   it('returns an expired response when the acceptance RPC reports expiry', async () => {

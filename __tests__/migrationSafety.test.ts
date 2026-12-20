@@ -148,8 +148,8 @@ describe('staging migration safety', () => {
 
   it('uses a protected, ordered migration ledger and refuses untracked schemas', () => {
     const migrations = readMigrations();
-    expect(migrations).toHaveLength(8);
-    expect(validateMigrationHistory([], migrations)).toHaveLength(8);
+    expect(migrations).toHaveLength(9);
+    expect(validateMigrationHistory([], migrations)).toHaveLength(9);
 
     const appliedRows = migrations.slice(0, 3).map((migration: {
       ordinal: number;
@@ -161,7 +161,7 @@ describe('staging migration safety', () => {
       checksum: migration.checksum,
       project_ref: STAGING_PROJECT_REF,
     }));
-    expect(validateMigrationHistory(appliedRows, migrations)).toHaveLength(5);
+    expect(validateMigrationHistory(appliedRows, migrations)).toHaveLength(6);
     expect(() => validateMigrationHistory([
       { ...appliedRows[0], checksum: '0'.repeat(64) },
     ], migrations)).toThrow(/checksum/);
@@ -239,6 +239,7 @@ describe('staging migration safety', () => {
       '../sql/puzzle_public_catalog_view.sql',
       '../sql/game_invitations.sql',
       '../sql/shareable_game_challenges.sql',
+      '../sql/game_read_access.sql',
     ]);
 
     const combinedSql = MIGRATION_FILES
@@ -258,6 +259,70 @@ describe('staging migration safety', () => {
     expect(readOnlyChecker).toMatch(/runReadOnlyDatabaseCheck/);
     expect(readOnlyChecker).not.toMatch(/runMigrations|--apply/);
     expect(readSql('scripts/migrate-staging.js')).toMatch(/BEGIN READ ONLY/);
+  });
+
+  it('grants only required authenticated game columns behind participant-only RLS', () => {
+    const sql = readSql('sql/game_read_access.sql');
+    const grants = sql.match(/^\s*GRANT\b[\s\S]*?;/gim) ?? [];
+    const grant = grants[0]?.match(
+      /GRANT\s+SELECT\s*\(([\s\S]*?)\)\s+ON\s+TABLE\s+public\.games\s+TO\s+authenticated/i,
+    );
+
+    expect(sql).toMatch(/relrowsecurity/);
+    expect(sql).toMatch(/cmd IN \('SELECT', 'ALL'\)/);
+    expect(sql).toMatch(/roles && ARRAY\['public'::name, 'authenticated'::name\]/);
+    expect(sql).toMatch(/participant_policy IS DISTINCT FROM 'auth\.uid=white_player_idorauth\.uid=black_player_id'/);
+    expect(sql).toMatch(/has_column_privilege\(\s*'anon'/);
+    expect(sql).toMatch(/has_table_privilege\('authenticated', 'public\.games', 'SELECT'\)/);
+    expect(grants).toHaveLength(1);
+    expect(grant).not.toBeNull();
+    expect(grant?.[1].split(',').map((column: string) => column.trim())).toEqual([
+      'id',
+      'white_player_id',
+      'black_player_id',
+      'white_rating',
+      'black_rating',
+      'white_rating_change',
+      'black_rating_change',
+      'time_control',
+      'status',
+      'result',
+      'moves',
+      'fen',
+      'started_at',
+      'ended_at',
+      'updated_at',
+      'pgn',
+    ]);
+  });
+
+  it('keeps canonical invitation SQL serialized, private, retry-safe, and realtime-enabled', () => {
+    const sql = readSql('sql/game_invitations.sql');
+    const legacyRepairSql = readSql('sql/fix_game_invitations.sql');
+    const sendBody = readFunctionBody(sql, 'send_game_invitation');
+    const respondBody = readFunctionBody(sql, 'respond_game_invitation');
+
+    expect(MIGRATION_FILES).not.toContain('../sql/fix_game_invitations.sql');
+    expect(legacyRepairSql).toBe(sql);
+    expect(sql).toMatch(/CREATE INDEX IF NOT EXISTS idx_game_invitations_receiver_pending/);
+    expect(sql).toMatch(/CREATE INDEX IF NOT EXISTS idx_game_invitations_sender_pending/);
+    expect(sql).toMatch(/ALTER TABLE game_invitations ENABLE ROW LEVEL SECURITY/);
+    expect(sql).toMatch(/CREATE POLICY "Involved users read game invitations"[\s\S]*?auth\.uid\(\) = sender_id OR auth\.uid\(\) = receiver_id/);
+    expect(sql).toMatch(/REVOKE ALL ON game_invitations FROM PUBLIC, anon, authenticated/);
+    expect(sql).toMatch(/GRANT SELECT \(id, sender_id, receiver_id,[\s\S]*?ON game_invitations TO authenticated/);
+    expect(sql).toMatch(/ALTER PUBLICATION supabase_realtime ADD TABLE public\.game_invitations/);
+    expect(sql).toMatch(/ALTER PUBLICATION supabase_realtime ADD TABLE public\.games/);
+
+    expect(sendBody).toMatch(/pg_advisory_xact_lock\(hashtext\([\s\S]*?'chessarena-invitation:'/);
+    expect(sendBody).toMatch(/expires_at <= NOW\(\)/);
+    expect(sendBody).toMatch(/existing_pending_id IS NOT NULL/);
+    expect(respondBody).toMatch(/FROM public\.game_invitations[\s\S]*?FOR UPDATE/);
+    expect(respondBody).toMatch(/invitation\.status = 'accepted'[\s\S]*?p_action = 'accept'[\s\S]*?invitation\.game_id IS NOT NULL[\s\S]*?RETURN jsonb_build_object\('status', 'accepted', 'gameId', invitation\.game_id\)/);
+    expect(respondBody).toMatch(/pg_advisory_xact_lock\(hashtext\('chessarena-matchmaking'\)\)/);
+    expect(respondBody).toMatch(/One or both players already have an active game/);
+    expect(respondBody).toMatch(/DELETE FROM public\.matchmaking_queue[\s\S]*?user_id IN \(invitation\.sender_id, invitation\.receiver_id\)/);
+    expect(respondBody).toMatch(/SET status = 'accepted',\s+game_id = new_game_id/);
+    expect(respondBody).toMatch(/'gameId', new_game_id/);
   });
 
   it('restricts game actions to the trusted server and keeps Elo/history updates together', () => {

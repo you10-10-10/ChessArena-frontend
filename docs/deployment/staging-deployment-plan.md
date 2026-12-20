@@ -30,7 +30,7 @@ still require independent verification before authorizing an apply.
 
 ## Migration scope
 
-For a staging database that needs the complete application schema, the runner applies these eight files in one transaction:
+For a staging database that needs the complete application schema, the runner applies these nine files in one transaction:
 
 1. `sql/schema.sql`
 2. `sql/fix_matchmaking_and_seed_puzzles.sql`
@@ -40,6 +40,7 @@ For a staging database that needs the complete application schema, the runner ap
 6. `sql/puzzle_public_catalog_view.sql`
 7. `sql/game_invitations.sql`
 8. `sql/shareable_game_challenges.sql`
+9. `sql/game_read_access.sql`
 
 The runner runs `BEGIN`, concatenates and executes the complete ordered SQL, then `COMMIT`. If execution fails, it attempts `ROLLBACK`. If rollback itself fails, stop and inspect the database before retrying.
 

@@ -124,7 +124,7 @@ only the validated host/user/database and verified CA. Before any migration
 SQL it checks the database role/name, PostgreSQL 15+, Supabase schemas and
 roles, an independently provisioned read-only Staging identity marker, and
 the application schema baseline. An empty/untracked or inconsistent schema
-is refused. The existing eight-file migration order is applied in one
+is refused. The existing nine-file migration order is applied in one
 transaction and recorded in a protected, checksum- and order-validated
 migration ledger.
 
