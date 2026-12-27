@@ -61,3 +61,9 @@ current Supabase access token when the Nakama session expires.
 
 Run the regression tests with `npx jest __tests__/nakama` and, with Docker,
 `./nakama-local/tests/security.e2e.sh`.
+
+## Match lifetime
+
+A match ends after 60 seconds with no connected players, including one nobody joins.
+It never ends while a player is connected. After the first move, both seats, colours
+and the board wait for the same players to reconnect.
