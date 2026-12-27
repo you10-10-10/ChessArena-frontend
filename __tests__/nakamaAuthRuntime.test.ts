@@ -16,27 +16,41 @@ type BeforeAuthenticateCustom = (
   nk: RuntimeNakama,
   request: RuntimeRequest,
 ) => unknown;
-type RuntimeInitializer = {
-  registerBeforeAuthenticateCustom: (callback: BeforeAuthenticateCustom) => void;
-  registerRpc: (name: string, callback: unknown) => void;
-  registerMatch: (name: string, handlers: Record<string, unknown>) => void;
+type Registrations = {
+  hooks: Record<string, (...args: unknown[]) => unknown>;
+  rpcs: string[];
+  matches: string[];
+  sandbox: Record<string, unknown>;
 };
 
-function getBeforeAuthenticateCustom(): BeforeAuthenticateCustom {
-  const sandbox: {
-    InitModule?: (ctx: unknown, logger: unknown, nk: unknown, initializer: RuntimeInitializer) => void;
-    beforeAuthenticateCustom?: BeforeAuthenticateCustom;
-  } = {};
+function loadRuntime(): Registrations {
+  const sandbox: Record<string, unknown> = {};
   vm.runInNewContext(moduleSource, sandbox);
 
-  let hook: BeforeAuthenticateCustom | undefined;
-  sandbox.InitModule?.({}, { info: jest.fn() }, {}, {
-    registerBeforeAuthenticateCustom: (callback: BeforeAuthenticateCustom) => {
-      hook = callback;
+  const registered: Registrations = { hooks: {}, rpcs: [], matches: [], sandbox };
+  const initializer = new Proxy({}, {
+    get: (_target, method: string) => (...args: unknown[]) => {
+      if (method === 'registerRpc') registered.rpcs.push(args[0] as string);
+      else if (method === 'registerMatch') registered.matches.push(args[0] as string);
+      else registered.hooks[method] = args[0] as (...hookArgs: unknown[]) => unknown;
     },
-    registerRpc: jest.fn(),
-    registerMatch: jest.fn(),
   });
+  (sandbox.InitModule as (...args: unknown[]) => void)({}, { info: jest.fn() }, {}, initializer);
+  return registered;
+}
+
+function thrownBy(callback: () => unknown): unknown {
+  try {
+    callback();
+  } catch (error) {
+    return JSON.parse(JSON.stringify(error));
+  }
+  return undefined;
+}
+
+function getBeforeAuthenticateCustom(): BeforeAuthenticateCustom {
+  const { hooks, sandbox } = loadRuntime();
+  const hook = hooks.registerBeforeAuthenticateCustom as unknown as BeforeAuthenticateCustom | undefined;
   if (!hook) throw new Error('Nakama custom-auth hook was not registered.');
   if (sandbox.beforeAuthenticateCustom !== hook) {
     throw new Error('Nakama custom-auth hook must be registered from global scope.');
@@ -131,5 +145,35 @@ describe('Nakama Supabase custom-auth runtime', () => {
 
     expect(thrown).toBeDefined();
     expect(httpRequest).not.toHaveBeenCalled();
+  });
+});
+
+describe('Nakama runtime hardening', () => {
+  const providers = [
+    'Apple', 'Device', 'Email', 'Facebook', 'FacebookInstantGame', 'GameCenter', 'Google', 'Steam',
+  ];
+
+  it.each([
+    ...providers.map((name) => `registerBeforeAuthenticate${name}`),
+    ...[...providers, 'Custom'].flatMap((name) => [`registerBeforeLink${name}`, `registerBeforeUnlink${name}`]),
+    'registerBeforeSessionRefresh',
+    'registerBeforeWriteStorageObjects',
+    'registerBeforeDeleteStorageObjects',
+    'registerBeforeWriteLeaderboardRecord',
+    'registerBeforeWriteTournamentRecord',
+  ])('%s refuses the client request', (registration) => {
+    const hook = loadRuntime().hooks[registration];
+
+    expect(hook).toBeDefined();
+    expect(thrownBy(() => hook({}, {}, {}, {}))).toMatchObject({ code: 7 });
+  });
+
+  it('exposes no RPC that awards progress', () => {
+    const { rpcs, matches, sandbox } = loadRuntime();
+
+    expect(rpcs).toEqual(['create_chess_match']);
+    expect(matches).toEqual(['chess_match']);
+    expect(sandbox.testPlayerProgress).toBeUndefined();
+    expect(moduleSource).not.toMatch(/test_player_progress|storageWrite|walletUpdate|leaderboardRecordWrite/);
   });
 });
