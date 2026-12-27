@@ -3563,49 +3563,6 @@ function beforeAuthenticateCustom(ctx, logger, nk, data) {
 
 
 // ========================================
-// PLAYER PROGRESS
-// ========================================
-
-function testPlayerProgress(ctx, logger, nk, payload) {
-  if (!ctx.userId) {
-    throw new Error('Authentication required.');
-  }
-
-  var objects = nk.storageRead([
-    {
-      collection: 'player',
-      key: 'profile',
-      userId: ctx.userId
-    }
-  ]);
-
-  var profile = objects.length > 0
-    ? objects[0].value
-    : { level: 1, xp: 0, games: 0, wins: 0 };
-
-  profile.xp += 100;
-  profile.games += 1;
-  profile.wins += 1;
-  profile.level = Math.floor(profile.xp / 500) + 1;
-
-  nk.storageWrite([
-    {
-      collection: 'player',
-      key: 'profile',
-      userId: ctx.userId,
-      value: profile,
-      permissionRead: 1,
-      permissionWrite: 0
-    }
-  ]);
-
-  logger.info('Player profile updated: ' + ctx.userId);
-
-  return JSON.stringify(profile);
-}
-
-
-// ========================================
 // CHESS MATCH INITIALIZATION
 // ========================================
 
@@ -3848,39 +3805,6 @@ function createChessMatch(ctx, logger, nk, payload) {
 
 
 // ========================================
-// MODULE INITIALIZATION
-// ========================================
-
-var InitModule = function (ctx, logger, nk, initializer) {
-  initializer.registerBeforeAuthenticateCustom(
-    beforeAuthenticateCustom
-  );
-
-  initializer.registerRpc(
-    'test_player_progress',
-    testPlayerProgress
-  );
-
-  initializer.registerRpc(
-    'create_chess_match',
-    createChessMatch
-  );
-
-  initializer.registerMatch('chess_match', {
-    matchInit: chessMatchInit,
-    matchJoinAttempt: chessMatchJoinAttempt,
-    matchJoin: chessMatchJoin,
-    matchLeave: chessMatchLeave,
-    matchLoop: chessMatchLoop,
-    matchSignal: chessMatchSignal,
-    matchTerminate: chessMatchTerminate
-  });
-
-  logger.info('Chess Arena Multiplayer handler registered');
-};
-
-
-// ========================================
 // SERVER AUTHORITATIVE CHESS
 // ========================================
 
@@ -4073,10 +3997,64 @@ function chessMatchLoop(ctx, logger, nk, dispatcher, tick, state, messages) {
   return { state: state };
 }
 
+// ========================================
+// SIGN-IN AND WRITE RESTRICTIONS
+// ========================================
+
+// Supabase (custom authentication) is the only way to get or change an identity.
+// Linking is refused too: a linked custom ID could claim another Supabase user.
+function rejectOtherSignIn() {
+  throw { message: 'Only Supabase authentication is allowed.', code: 7 };
+}
+
+// A refresh would extend a session without asking Supabase again.
+function rejectSessionRefresh() {
+  throw { message: 'Sign in again with Supabase.', code: 7 };
+}
+
+// Progress and ratings are written by server code only.
+function rejectClientWrite() {
+  throw { message: 'Client writes are not allowed.', code: 7 };
+}
+
+// ========================================
+// MODULE INITIALIZATION
+// ========================================
+
 function InitModule(ctx, logger, nk, initializer) {
   initializer.registerBeforeAuthenticateCustom(beforeAuthenticateCustom);
+  initializer.registerBeforeAuthenticateApple(rejectOtherSignIn);
+  initializer.registerBeforeAuthenticateDevice(rejectOtherSignIn);
+  initializer.registerBeforeAuthenticateEmail(rejectOtherSignIn);
+  initializer.registerBeforeAuthenticateFacebook(rejectOtherSignIn);
+  initializer.registerBeforeAuthenticateFacebookInstantGame(rejectOtherSignIn);
+  initializer.registerBeforeAuthenticateGameCenter(rejectOtherSignIn);
+  initializer.registerBeforeAuthenticateGoogle(rejectOtherSignIn);
+  initializer.registerBeforeAuthenticateSteam(rejectOtherSignIn);
+  initializer.registerBeforeLinkApple(rejectOtherSignIn);
+  initializer.registerBeforeLinkCustom(rejectOtherSignIn);
+  initializer.registerBeforeLinkDevice(rejectOtherSignIn);
+  initializer.registerBeforeLinkEmail(rejectOtherSignIn);
+  initializer.registerBeforeLinkFacebook(rejectOtherSignIn);
+  initializer.registerBeforeLinkFacebookInstantGame(rejectOtherSignIn);
+  initializer.registerBeforeLinkGameCenter(rejectOtherSignIn);
+  initializer.registerBeforeLinkGoogle(rejectOtherSignIn);
+  initializer.registerBeforeLinkSteam(rejectOtherSignIn);
+  initializer.registerBeforeUnlinkApple(rejectOtherSignIn);
+  initializer.registerBeforeUnlinkCustom(rejectOtherSignIn);
+  initializer.registerBeforeUnlinkDevice(rejectOtherSignIn);
+  initializer.registerBeforeUnlinkEmail(rejectOtherSignIn);
+  initializer.registerBeforeUnlinkFacebook(rejectOtherSignIn);
+  initializer.registerBeforeUnlinkFacebookInstantGame(rejectOtherSignIn);
+  initializer.registerBeforeUnlinkGameCenter(rejectOtherSignIn);
+  initializer.registerBeforeUnlinkGoogle(rejectOtherSignIn);
+  initializer.registerBeforeUnlinkSteam(rejectOtherSignIn);
+  initializer.registerBeforeSessionRefresh(rejectSessionRefresh);
+  initializer.registerBeforeWriteStorageObjects(rejectClientWrite);
+  initializer.registerBeforeDeleteStorageObjects(rejectClientWrite);
+  initializer.registerBeforeWriteLeaderboardRecord(rejectClientWrite);
+  initializer.registerBeforeWriteTournamentRecord(rejectClientWrite);
 
-  initializer.registerRpc('test_player_progress', testPlayerProgress);
   initializer.registerRpc('create_chess_match', createChessMatch);
 
   initializer.registerMatch('chess_match', {
@@ -4091,29 +4069,6 @@ function InitModule(ctx, logger, nk, initializer) {
 
   logger.info('Chess Arena authoritative chess module loaded');
 }
-
-// ========================================
-// FINAL MODULE INITIALIZATION OVERRIDE
-// ========================================
-
-InitModule = function(ctx, logger, nk, initializer) {
-  initializer.registerBeforeAuthenticateCustom(beforeAuthenticateCustom);
-
-  initializer.registerRpc('test_player_progress', testPlayerProgress);
-  initializer.registerRpc('create_chess_match', createChessMatch);
-
-  initializer.registerMatch('chess_match', {
-    matchInit: chessMatchInit,
-    matchJoinAttempt: chessMatchJoinAttempt,
-    matchJoin: chessMatchJoin,
-    matchLeave: chessMatchLeave,
-    matchLoop: chessMatchLoop,
-    matchSignal: chessMatchSignal,
-    matchTerminate: chessMatchTerminate
-  });
-
-  logger.info('Chess Arena authoritative chess module loaded');
-};
 
 // ========================================
 // MATCH RECONNECT AND COLOR FIX
