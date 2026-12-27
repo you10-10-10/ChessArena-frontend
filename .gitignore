@@ -39,3 +39,24 @@ yarn-error.log*
 
 # Separate GitHub repository exports kept outside the main app history
 /github-repos/
+
+# Local Nakama configuration contains development credentials.
+/nakama-local/nakama.yml
+/nakama-local/compose.yaml
+# Local Nakama test configuration
+/nakama-goja-test/compose.yaml
+
+# Local Nakama credentials and configuration backups
+/nakama-local/nakama.yml*
+/nakama-local/compose.yaml
+
+# Experimental Goja test environment (local only)
+/nakama-goja-test/
+
+# Nakama runtime backup and corrupted files
+/nakama-local/runtime/*.backup*
+/nakama-local/runtime/*.before-*
+/nakama-local/runtime/*.corrupted-*
+
+# Generated Graphify cache
+/graphify-out/cache/last_query_stamp
