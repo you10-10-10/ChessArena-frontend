@@ -32,3 +32,4 @@ docker run -d --name nakama-e2e-server --network "$net" -p 127.0.0.1:7350:7350 \
 until curl -fsS http://127.0.0.1:7350/healthcheck >/dev/null 2>&1; do sleep 1; done
 
 node "$here/security.e2e.mjs"
+node "$here/match.e2e.mjs"

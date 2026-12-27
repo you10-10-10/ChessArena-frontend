@@ -3598,7 +3598,7 @@ function chessMatchJoinAttempt(
 ) {
   var userId = presence.userId;
 
-  if (state.players[userId] || state.reservations[userId]) {
+  if (state.players[userId] || state.reservations[userId] !== undefined) {
     return {
       state: state,
       accept: false,
@@ -3606,11 +3606,15 @@ function chessMatchJoinAttempt(
     };
   }
 
-  var playerCount =
-    Object.keys(state.players).length +
-    Object.keys(state.reservations).length;
+  // A seat belongs to its owner while they are away, so only count strangers once.
+  var seats = {};
+  [state.players, state.reservations, state.colors].forEach(function (group) {
+    Object.keys(group).forEach(function (id) {
+      seats[id] = true;
+    });
+  });
 
-  if (playerCount >= state.maxPlayers) {
+  if (!seats[userId] && Object.keys(seats).length >= state.maxPlayers) {
     return {
       state: state,
       accept: false,
@@ -3618,7 +3622,7 @@ function chessMatchJoinAttempt(
     };
   }
 
-  state.reservations[userId] = true;
+  state.reservations[userId] = tick;
 
   logger.info('Chess join accepted: ' + userId);
 
@@ -3817,7 +3821,8 @@ function chessMatchInit(ctx, logger, nk, params) {
       status: 'waiting',
       maxPlayers: 2,
       fen: new ChessEngine.Chess().fen(),
-      ply: 0
+      ply: 0,
+      emptyTicks: 0
     },
     tickRate: 1,
     label: 'game:chess'
@@ -3863,6 +3868,27 @@ function chessMatchJoin(ctx, logger, nk, dispatcher, tick, state, presences) {
 }
 
 function chessMatchLoop(ctx, logger, nk, dispatcher, tick, state, messages) {
+  // A join that was accepted but never completed must not hold the match open.
+  Object.keys(state.reservations).forEach(function(id) {
+    if (tick - state.reservations[id] >= RESERVATION_TICKS) {
+      delete state.reservations[id];
+    }
+  });
+
+  if (
+    Object.keys(state.players).length === 0 &&
+    Object.keys(state.reservations).length === 0
+  ) {
+    state.emptyTicks += 1;
+
+    if (state.emptyTicks >= EMPTY_MATCH_TICKS) {
+      logger.info('Ending empty chess match: ' + ctx.matchId);
+      return null;
+    }
+  } else {
+    state.emptyTicks = 0;
+  }
+
   messages.forEach(function(message) {
     var sender = message.sender;
 
@@ -3875,7 +3901,9 @@ function chessMatchLoop(ctx, logger, nk, dispatcher, tick, state, messages) {
         3,
         JSON.stringify({
           type: 'move_rejected',
-          reason: 'Game is already over.'
+          reason: state.status === 'waiting'
+            ? 'Waiting for both players.'
+            : 'Game is already over.'
         }),
         [sender],
         null,
@@ -4074,6 +4102,16 @@ function InitModule(ctx, logger, nk, initializer) {
 // MATCH RECONNECT AND COLOR FIX
 // ========================================
 
+// The match runs one tick per second.
+var EMPTY_MATCH_TICKS = 60;
+var RESERVATION_TICKS = 10;
+
+// Checkmate and draw are final; otherwise play needs both players connected.
+function chessMatchStatus(state) {
+  if (state.status === 'checkmate' || state.status === 'draw') return state.status;
+  return Object.keys(state.players).length === 2 ? 'playing' : 'waiting';
+}
+
 chessMatchJoin = function(ctx, logger, nk, dispatcher, tick, state, presences) {
   presences.forEach(function(presence) {
     var id = presence.userId;
@@ -4082,21 +4120,20 @@ chessMatchJoin = function(ctx, logger, nk, dispatcher, tick, state, presences) {
     if (!state.players[id]) {
       state.players[id] = presence;
 
-      var usedColors = {};
-      Object.keys(state.players).forEach(function(playerId) {
-        if (playerId !== id && state.colors[playerId]) {
+      // A returning player keeps the colour held for them.
+      if (!state.colors[id]) {
+        var usedColors = {};
+        Object.keys(state.colors).forEach(function(playerId) {
           usedColors[state.colors[playerId]] = true;
-        }
-      });
+        });
+        state.colors[id] = usedColors.w ? 'b' : 'w';
+      }
 
-      state.colors[id] = usedColors.w ? 'b' : 'w';
       logger.info('Chess player joined: ' + id + ', color: ' + state.colors[id]);
     }
   });
 
-  state.status = Object.keys(state.players).length === 2
-    ? 'playing'
-    : 'waiting';
+  state.status = chessMatchStatus(state);
 
   var recipients = Object.keys(state.players).map(function(id) {
     return state.players[id];
@@ -4126,16 +4163,17 @@ chessMatchLeave = function(ctx, logger, nk, dispatcher, tick, state, presences) 
 
     delete state.players[id];
     delete state.reservations[id];
-    delete state.colors[id];
+
+    // Before the first move the seat is free again. After it, the seat, colour
+    // and board wait for the same player to come back.
+    if (state.ply === 0) {
+      delete state.colors[id];
+    }
 
     logger.info('Chess player left: ' + id);
   });
 
-  if (Object.keys(state.players).length < 2) {
-    state.status = 'waiting';
-    state.fen = new ChessEngine.Chess().fen();
-    state.ply = 0;
-  }
+  state.status = chessMatchStatus(state);
 
   var recipients = Object.keys(state.players).map(function(id) {
     return state.players[id];
