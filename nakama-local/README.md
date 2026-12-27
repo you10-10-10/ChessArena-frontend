@@ -51,3 +51,13 @@ Stop the containers without deleting the local database volume:
 ```powershell
 docker-compose -f .\nakama-local\compose.yaml down
 ```
+
+## Sign-in and write restrictions
+
+Supabase custom authentication is the only sign-in. The runtime refuses every
+other provider, account linking and unlinking, session refresh, and client
+storage, leaderboard and tournament writes. A client signs in again with its
+current Supabase access token when the Nakama session expires.
+
+Run the regression tests with `npx jest __tests__/nakama` and, with Docker,
+`./nakama-local/tests/security.e2e.sh`.
